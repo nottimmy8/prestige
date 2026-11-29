@@ -5,6 +5,9 @@ import Services from "./components/Services";
 import FeaturedWorks from "./components/FeaturedWorks";
 import Packages from "./components/Packages";
 import Reviews from "./components/Reviews";
+import CaptureVision from "./components/CaptureVision";
+import FilmStrip from "./components/FilmStrip";
+import Footer from "./components/Footer";
 
 const App: React.FC = () => (
   <main>
@@ -14,6 +17,9 @@ const App: React.FC = () => (
     <FeaturedWorks />
     <Packages />
     <Reviews />
+    <CaptureVision />
+    <FilmStrip />
+    <Footer />
   </main>
 );
 
