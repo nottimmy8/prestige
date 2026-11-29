@@ -1,5 +1,5 @@
-import React, { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import React, { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import img01 from "../assets/img01.jpg";
 import img03 from "../assets/img03.jpg";
 import img04 from "../assets/img04.jpg";
@@ -51,7 +51,7 @@ const REVIEWS: ReviewItem[] = [
 ];
 
 const AVATARS = [img01, sliderImg, img03];
-
+const AUTOPLAY_MS = 6000;
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 // ─── Reviews Section ──────────────────────────────────────────────────────────
@@ -60,16 +60,37 @@ const Reviews: React.FC = () => {
   const [[activeIndex, direction], setSlide] = useState<[number, number]>([
     0, 1,
   ]);
+  const [isPaused, setIsPaused] = useState(false);
 
-  const paginate = (newDirection: number) => {
+  const paginate = useCallback((newDirection: number) => {
     setSlide(([prev]) => {
       const next = (prev + newDirection + REVIEWS.length) % REVIEWS.length;
       return [next, newDirection];
     });
-  };
+  }, []);
 
   const goTo = (index: number) => {
     setSlide(([prev]) => [index, index >= prev ? 1 : -1]);
+  };
+
+  // Auto-advance every 6s unless paused by hover
+  useEffect(() => {
+    if (isPaused) return;
+    const timer = window.setInterval(() => {
+      paginate(1);
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(timer);
+  }, [isPaused, paginate, activeIndex]);
+
+  const handleDragEnd = (
+    _event: MouseEvent | TouchEvent | PointerEvent,
+    info: PanInfo
+  ) => {
+    if (info.offset.x < -50 || info.velocity.x < -300) {
+      paginate(1);
+    } else if (info.offset.x > 50 || info.velocity.x > 300) {
+      paginate(-1);
+    }
   };
 
   const current = REVIEWS[activeIndex];
@@ -102,11 +123,15 @@ const Reviews: React.FC = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.75, ease: EASE_OUT_EXPO }}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
           className="flex items-stretch gap-3 sm:gap-4"
         >
           {/* ── Left Vertical Pill: PREVIOUS ── */}
-          <button
+          <motion.button
             type="button"
+            whileHover={{ x: -2 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => paginate(-1)}
             aria-label="Previous review"
             className="
@@ -114,7 +139,7 @@ const Reviews: React.FC = () => {
               w-11 lg:w-12 flex-shrink-0
               bg-white rounded-2xl cursor-pointer
               text-[#0A0A0A] transition-colors duration-200
-              hover:bg-neutral-50 active:scale-[0.98]
+              hover:bg-neutral-50
             "
           >
             <span
@@ -126,10 +151,16 @@ const Reviews: React.FC = () => {
                 &rsaquo;
               </span>
             </span>
-          </button>
+          </motion.button>
 
-          {/* ── Center White Review Card ── */}
-          <div className="flex-1 min-w-0 bg-white rounded-2xl p-6 sm:p-8 lg:p-10">
+          {/* ── Center White Review Card (supports swipe/drag) ── */}
+          <motion.div
+            drag="x"
+            dragConstraints={{ left: 0, right: 0 }}
+            dragElastic={0.12}
+            onDragEnd={handleDragEnd}
+            className="relative flex-1 min-w-0 bg-white rounded-2xl p-6 sm:p-8 lg:p-10 overflow-hidden cursor-grab active:cursor-grabbing"
+          >
             <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-10 items-stretch">
               {/* ── Left Content Column ── */}
               <div className="flex flex-col justify-between min-h-[280px] lg:min-h-[380px]">
@@ -144,8 +175,15 @@ const Reviews: React.FC = () => {
                       aria-label={`${current.stars} out of 5 stars`}
                     >
                       {Array.from({ length: current.stars }).map((_, sIdx) => (
-                        <svg
-                          key={sIdx}
+                        <motion.svg
+                          key={`${current.id}-star-${sIdx}`}
+                          initial={{ opacity: 0, scale: 0.6 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          transition={{
+                            duration: 0.28,
+                            delay: sIdx * 0.04,
+                            ease: EASE_OUT_EXPO,
+                          }}
                           width={13}
                           height={13}
                           viewBox="0 0 24 24"
@@ -153,7 +191,7 @@ const Reviews: React.FC = () => {
                           aria-hidden="true"
                         >
                           <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-                        </svg>
+                        </motion.svg>
                       ))}
                     </div>
                   </div>
@@ -179,7 +217,7 @@ const Reviews: React.FC = () => {
                   </AnimatePresence>
                 </div>
 
-                {/* Bottom: Divider + Overlapping Avatar Stack */}
+                {/* Bottom: Divider + Overlapping Avatar Stack + Step Dots */}
                 <div className="pt-8">
                   <div className="w-full h-px bg-neutral-200 mb-6" />
 
@@ -197,7 +235,7 @@ const Reviews: React.FC = () => {
                               ring-2 cursor-pointer transition-transform duration-200 hover:scale-105 hover:z-10
                               ${
                                 aIdx === activeIndex
-                                  ? "ring-[#0A0A0A] z-10"
+                                  ? "ring-[#0A0A0A] z-10 scale-105"
                                   : "ring-white"
                               }
                             `}
@@ -205,19 +243,36 @@ const Reviews: React.FC = () => {
                             <img
                               src={avatar}
                               alt=""
+                              draggable={false}
                               className="w-full h-full object-cover object-top"
                             />
                           </button>
                         ))}
                       </div>
-                      <span className="font-inter text-[12px] font-medium text-[#0A0A0A]">
+                      <button
+                        type="button"
+                        onClick={() => paginate(1)}
+                        className="font-inter text-[12px] font-medium text-[#0A0A0A] hover:underline cursor-pointer"
+                      >
                         + 3 More
-                      </span>
+                      </button>
                     </div>
 
-                    <span className="font-inter text-[11px] font-medium text-neutral-400 tabular-nums">
-                      0{activeIndex + 1} / 0{REVIEWS.length}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {REVIEWS.map((r, idx) => (
+                        <button
+                          key={r.id}
+                          type="button"
+                          onClick={() => goTo(idx)}
+                          aria-label={`Go to review ${idx + 1}`}
+                          className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
+                            idx === activeIndex
+                              ? "w-6 bg-[#0A0A0A]"
+                              : "w-1.5 bg-neutral-300 hover:bg-neutral-400"
+                          }`}
+                        />
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -229,20 +284,36 @@ const Reviews: React.FC = () => {
                     key={current.id}
                     src={current.image}
                     alt={current.author}
+                    draggable={false}
                     initial={{ opacity: 0, scale: 1.04 }}
                     animate={{ opacity: 1, scale: 1 }}
                     exit={{ opacity: 0, scale: 0.98 }}
                     transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-top select-none"
                   />
                 </AnimatePresence>
               </div>
             </div>
-          </div>
+
+            {/* ── Auto-play Progress Bar ── */}
+            {!isPaused && (
+              <motion.div
+                key={`progress-${activeIndex}`}
+                initial={{ scaleX: 0 }}
+                animate={{ scaleX: 1 }}
+                transition={{ duration: AUTOPLAY_MS / 1000, ease: "linear" }}
+                style={{ transformOrigin: "left center" }}
+                aria-hidden="true"
+                className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#0A0A0A]/25"
+              />
+            )}
+          </motion.div>
 
           {/* ── Right Vertical Pill: NEXT ── */}
-          <button
+          <motion.button
             type="button"
+            whileHover={{ x: 2 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => paginate(1)}
             aria-label="Next review"
             className="
@@ -250,7 +321,7 @@ const Reviews: React.FC = () => {
               w-11 lg:w-12 flex-shrink-0
               bg-white rounded-2xl cursor-pointer
               text-[#0A0A0A] transition-colors duration-200
-              hover:bg-neutral-50 active:scale-[0.98]
+              hover:bg-neutral-50
             "
           >
             <span
@@ -262,7 +333,7 @@ const Reviews: React.FC = () => {
                 &rsaquo;
               </span>
             </span>
-          </button>
+          </motion.button>
         </motion.div>
 
         {/* ── Mobile Navigation Pills (< sm) ── */}

@@ -53,7 +53,7 @@ const Hero: React.FC = () => (
       relative w-full overflow-hidden
       
       min-h-[480px]
-      h-[clamp(480px,54vw,850px)]
+      h-[clamp(480px,57vw,860px)]
       
       flex flex-col
     "

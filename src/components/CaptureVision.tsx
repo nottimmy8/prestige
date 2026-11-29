@@ -65,7 +65,11 @@ const CaptureVision: React.FC = () => {
             fill="none"
             aria-hidden="true"
           >
-            <path d="M 28 1.5 L 1.5 1.5 L 1.5 28" stroke="#0A0A0A" strokeWidth={2.5} />
+            <path
+              d="M 28 1.5 L 1.5 1.5 L 1.5 28"
+              stroke="#0A0A0A"
+              strokeWidth={2.5}
+            />
           </svg>
 
           <div className="flex items-center gap-2 pt-0.5">
@@ -102,9 +106,9 @@ const CaptureVision: React.FC = () => {
           aria-hidden="true"
           className="hidden sm:flex absolute bottom-0.5 left-6 sm:left-10 lg:left-14 z-20 items-center gap-2 pointer-events-none"
         >
-          <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-neutral-400">
+          {/* <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-neutral-400">
             AF-C [+] &bull; f/1.8
-          </span>
+          </span> */}
         </motion.div>
 
         {/* ── Bottom-Right Viewfinder Corner Bracket ── */}
@@ -122,7 +126,11 @@ const CaptureVision: React.FC = () => {
           className="absolute bottom-0 right-6 sm:right-10 lg:right-14 z-20 pointer-events-none"
         >
           <svg width={28} height={28} viewBox="0 0 28 28" fill="none">
-            <path d="M 26.5 0 L 26.5 26.5 L 0 26.5" stroke="#0A0A0A" strokeWidth={2.5} />
+            <path
+              d="M 26.5 0 L 26.5 26.5 L 0 26.5"
+              stroke="#0A0A0A"
+              strokeWidth={2.5}
+            />
           </svg>
         </motion.div>
 
@@ -170,7 +178,11 @@ const CaptureVision: React.FC = () => {
                   ? { opacity: [0.35, 0.85, 0.35], scale: [0.96, 1.04, 0.96] }
                   : { opacity: 0.2, scale: 1 }
               }
-              transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+              transition={{
+                duration: 2.2,
+                repeat: Infinity,
+                ease: "easeInOut",
+              }}
               className="hidden sm:flex pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20 items-center justify-center w-9 h-9"
             >
               <span className="absolute w-5 h-[1px] bg-white/80 mix-blend-difference" />
@@ -188,13 +200,21 @@ const CaptureVision: React.FC = () => {
               <motion.span
                 aria-hidden="true"
                 animate={isInView ? { opacity: [0.4, 1, 0.4] } : { opacity: 0 }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="pointer-events-none absolute top-2.5 left-2.5 w-3 h-3 border-t border-l border-white/80"
               />
               <motion.span
                 aria-hidden="true"
                 animate={isInView ? { opacity: [0.4, 1, 0.4] } : { opacity: 0 }}
-                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                transition={{
+                  duration: 1.8,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
                 className="pointer-events-none absolute bottom-2.5 right-2.5 w-3 h-3 border-b border-r border-white/80"
               />
             </div>

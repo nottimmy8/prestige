@@ -12,7 +12,7 @@ const NAV_LINKS = [
 ];
 
 const CONTACT = {
-  email:   "Prestigeimagereymail.com",
+  email:   "Prestigeimageryemail.com",
   address: "130 Lekki Way. Allentown, Lagos Nigeria",
   phone:   "(+234) 815-010-4943",
 };
