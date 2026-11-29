@@ -180,8 +180,8 @@ const FeaturedWorks: React.FC = () => {
 
           {/* ── Left Display Title (syncs with active video) ── */}
           <div className="absolute inset-0 z-20 pointer-events-none">
-            <div className="max-w-[1500px] h-full mx-auto px-6 sm:px-10 lg:px-16 flex items-center">
-              <div className="max-w-[560px]">
+            <div className="max-w-[1500px] h-full mx-auto px-5 sm:px-10 lg:px-16 flex items-center">
+              <div className="max-w-[560px] pr-16 sm:pr-0">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={currentWork.id}
@@ -229,7 +229,7 @@ const FeaturedWorks: React.FC = () => {
             <img
               src={scrollDialImg}
               alt=""
-              className="h-[240px] sm:h-[300px] md:h-[360px] lg:h-[400px] w-auto object-contain"
+              className="h-[170px] sm:h-[280px] md:h-[360px] lg:h-[400px] w-auto object-contain"
             />
           </motion.div>
         </div>

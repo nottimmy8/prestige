@@ -122,16 +122,16 @@ const About: React.FC = () => {
     <section
       id="about"
       aria-label="About Us"
-      className="bg-white w-full overflow-hidden py-20 md:py-28 lg:py-[140px]"
+      className="bg-white w-full overflow-hidden py-14 sm:py-20 md:py-28 lg:py-[140px]"
     >
-      <div className="max-w-[1500px] mx-auto px-6 sm:px-8 lg:px-12">
+      <div className="max-w-[1500px] mx-auto px-5 sm:px-8 lg:px-12">
         {/* ── Section label ── */}
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.5 }}
           transition={{ duration: 0.6, ease: EASE_OUT_EXPO }}
-          className="text-center font-neue text-[13px] sm:text-[15px] md:text-[18px] font-medium leading-[120%] tracking-[0.32em] uppercase text-black mb-6 md:mb-8"
+          className="text-center font-neue text-[12px] sm:text-[15px] md:text-[18px] font-medium leading-[120%] tracking-[0.32em] uppercase text-black mb-5 md:mb-8"
         >
           ABOUT US
         </motion.p>

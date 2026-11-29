@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import logo from "../assets/presitge-logo.png";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
@@ -23,26 +24,44 @@ const Navbar: React.FC = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeItem, setActiveItem] = useState("HOME");
 
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+    label?: string
+  ) => {
+    if (href.startsWith("#")) {
+      e.preventDefault();
+      if (label) setActiveItem(label);
+      setMenuOpen(false);
+      const target = document.querySelector(href);
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
   return (
-    <header className="relative z-20 w-full px-[160px] py-6">
-      <div className="flex items-center justify-between gap-4 w-full">
+    <header className="relative z-30 w-full px-5 sm:px-8 lg:px-16 xl:px-[160px] py-5 sm:py-6">
+      <div className="flex items-center justify-between gap-4 w-full max-w-[1500px] mx-auto">
         {/* ── Logo ── */}
-        <div className="flex-shrink-0">
+        <a
+          href="#home"
+          onClick={(e) => handleNavClick(e, "#home", "HOME")}
+          className="flex-shrink-0"
+        >
           <img
             src={logo}
             alt="Prestige Imagery"
-            className="h-[52px] w-auto object-contain"
+            className="h-[38px] sm:h-[48px] lg:h-[52px] w-auto object-contain"
           />
-        </div>
+        </a>
 
         {/* ── Desktop Nav Pill — w-[727px] h-[62px] ── */}
         <nav
           aria-label="Main navigation"
           className="
             hidden lg:flex items-center justify-center
-            max-w-[727px] max-w-full h-[62px] flex-shrink
+            w-[427px] max-w-full h-[52px] flex-shrink
             bg-white/10 backdrop-blur-md
-            border border-white/[0.18] rounded-full
+            border border-white/[0.18] rounded-lg
             px-2
           "
         >
@@ -50,7 +69,7 @@ const Navbar: React.FC = () => {
             <a
               key={label}
               href={href}
-              onClick={() => setActiveItem(label)}
+              onClick={(e) => handleNavClick(e, href, label)}
               className={`
                 font-inter text-[12px] tracking-[0.08em] no-underline
                 px-6 py-[10px] rounded-full transition-all duration-200 whitespace-nowrap
@@ -69,6 +88,7 @@ const Navbar: React.FC = () => {
         {/* ── CTA Button — w-[167px] h-[52px] p-[10px] gap-[10px] ── */}
         <a
           href="#contact"
+          onClick={(e) => handleNavClick(e, "#contact")}
           className="
             hidden lg:inline-flex items-center justify-center flex-shrink-0
             w-[167px] h-[52px] p-[10px] gap-[10px]
@@ -83,71 +103,87 @@ const Navbar: React.FC = () => {
 
         {/* ── Mobile Hamburger ── */}
         <button
-          aria-label="Toggle menu"
+          type="button"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((p) => !p)}
           className="
             lg:hidden flex flex-col items-center justify-center gap-[5px]
             w-10 h-10 flex-shrink-0
-            bg-white/10 border border-white/20 rounded-lg cursor-pointer
+            bg-white/10 backdrop-blur-md border border-white/25 rounded-lg cursor-pointer
           "
         >
-          {[0, 1, 2].map((i) => (
-            <span
-              key={i}
-              className="block w-5 h-[2px] bg-white rounded-sm transition-all duration-200"
-            />
-          ))}
+          <span
+            className={`block w-5 h-[2px] bg-white rounded-sm transition-transform duration-200 ${
+              menuOpen ? "translate-y-[7px] rotate-45" : ""
+            }`}
+          />
+          <span
+            className={`block w-5 h-[2px] bg-white rounded-sm transition-opacity duration-200 ${
+              menuOpen ? "opacity-0" : "opacity-100"
+            }`}
+          />
+          <span
+            className={`block w-5 h-[2px] bg-white rounded-sm transition-transform duration-200 ${
+              menuOpen ? "-translate-y-[7px] -rotate-45" : ""
+            }`}
+          />
         </button>
       </div>
 
       {/* ── Mobile Drawer ── */}
-      {menuOpen && (
-        <div
-          role="dialog"
-          aria-label="Mobile navigation"
-          className="
-            absolute top-[88px] left-4 right-4 z-30
-            flex flex-col gap-1 p-4
-            bg-black/90 backdrop-blur-xl
-            border border-white/[0.12] rounded-2xl
-          "
-        >
-          {NAV_ITEMS.map(({ label, href }) => (
-            <a
-              key={label}
-              href={href}
-              onClick={() => {
-                setActiveItem(label);
-                setMenuOpen(false);
-              }}
-              className="
-                font-inter text-[13px] font-medium tracking-[0.08em]
-                text-white/85 no-underline
-                px-4 py-3 rounded-lg
-                transition-all duration-200 hover:bg-white/10 hover:text-white
-              "
-            >
-              {label}
-            </a>
-          ))}
-
-          {/* Mobile CTA */}
-          <a
-            href="#contact"
-            onClick={() => setMenuOpen(false)}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -10, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            role="dialog"
+            aria-label="Mobile navigation"
             className="
-              mt-2 inline-flex items-center justify-center
-              w-full h-[52px] p-[10px] gap-[10px]
-              font-inter text-[11px] font-bold tracking-[0.1em]
-              text-[#0a0a0a] bg-white no-underline
-              rounded-lg transition-all duration-200 hover:bg-[#e8e8e8]
+              lg:hidden absolute top-[78px] left-5 right-5 z-40
+              flex flex-col gap-1 p-4
+              bg-black/90 backdrop-blur-xl
+              border border-white/[0.14] rounded-2xl shadow-2xl
             "
           >
-            CONTACT US
-          </a>
-        </div>
-      )}
+            {NAV_ITEMS.map(({ label, href }) => (
+              <a
+                key={label}
+                href={href}
+                onClick={(e) => handleNavClick(e, href, label)}
+                className={`
+                  font-inter text-[13px] tracking-[0.08em] no-underline
+                  px-4 py-3 rounded-lg transition-all duration-200
+                  ${
+                    activeItem === label
+                      ? "bg-white/15 text-white font-semibold"
+                      : "text-white/80 font-medium hover:bg-white/10 hover:text-white"
+                  }
+                `}
+              >
+                {label}
+              </a>
+            ))}
+
+            {/* Mobile CTA */}
+            <a
+              href="#contact"
+              onClick={(e) => handleNavClick(e, "#contact")}
+              className="
+                mt-2 inline-flex items-center justify-center
+                w-full h-[48px] p-[10px] gap-[10px]
+                font-inter text-[11px] font-bold tracking-[0.1em]
+                text-[#0a0a0a] bg-white no-underline
+                rounded-lg transition-all duration-200 hover:bg-[#e8e8e8]
+              "
+            >
+              CONTACT US
+            </a>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

@@ -17,22 +17,20 @@ const CORNER_PATHS: Record<CornerPosition, string> = {
 };
 
 const CORNER_POSITIONS: Record<CornerPosition, string> = {
-  "top-left": "top-5 left-[60px]",
-  "top-right": "top-5 right-[60px]",
-  "bottom-left": "bottom-14 left-[60px]",
-  "bottom-right": "bottom-14 right-[60px]",
+  "top-left": "top-3.5 left-4 sm:top-5 sm:left-8 lg:left-[60px]",
+  "top-right": "top-3.5 right-4 sm:top-5 sm:right-8 lg:right-[60px]",
+  "bottom-left": "bottom-8 left-4 sm:bottom-12 sm:left-8 lg:bottom-14 lg:left-[60px]",
+  "bottom-right": "bottom-8 right-4 sm:bottom-12 sm:right-8 lg:bottom-14 lg:right-[60px]",
 };
 
 const CornerBracket: React.FC<{ position: CornerPosition }> = ({
   position,
 }) => (
   <svg
-    width={28}
-    height={28}
     viewBox="0 0 28 28"
     fill="none"
     aria-hidden="true"
-    className={`absolute ${CORNER_POSITIONS[position]} z-20 pointer-events-none`}
+    className={`absolute ${CORNER_POSITIONS[position]} w-5 h-5 sm:w-7 sm:h-7 z-20 pointer-events-none`}
   >
     <path
       d={CORNER_PATHS[position]}
@@ -51,10 +49,8 @@ const Hero: React.FC = () => (
     aria-label="Hero"
     className="
       relative w-full overflow-hidden
-      
-      min-h-[480px]
-      h-[clamp(480px,57vw,860px)]
-      
+      min-h-[500px]
+      h-[78svh] sm:h-[clamp(520px,57vw,860px)]
       flex flex-col
     "
   >
@@ -63,25 +59,25 @@ const Hero: React.FC = () => (
       <img
         src={heroImage}
         alt=""
-        className="w-full h-full object-cover object-top"
+        className="w-full h-full object-cover object-[42%_top] sm:object-top"
       />
       {/* Gradient overlay */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            "linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, transparent 25%, transparent 45%, rgba(0,0,0,0.65) 100%)",
+            "linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, transparent 25%, transparent 45%, rgba(0,0,0,0.72) 100%)",
         }}
       />
     </div>
 
-    {/* ── Corner brackets — inset 255px from left/right ── */}
+    {/* ── Corner brackets ── */}
     <CornerBracket position="top-left" />
     <CornerBracket position="top-right" />
     <CornerBracket position="bottom-left" />
     <CornerBracket position="bottom-right" />
 
-    {/* ── All content inside the 1500px centred column ── */}
+    {/* ── Content column ── */}
     <div className="relative z-10 flex flex-col h-full w-full mx-auto">
       {/* ── Navbar ── */}
       <Navbar />
@@ -90,12 +86,12 @@ const Hero: React.FC = () => (
       <div className="flex-1" />
 
       {/* ── Headline ── */}
-      <div className="text-center pb-20">
+      <div className="text-center px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-20">
         <h1
           className="
             font-neue font-medium uppercase leading-none tracking-[-0.03em]
             text-white
-            text-[clamp(32px,9.5vw,138px)]
+            text-[clamp(26px,8.5vw,138px)]
             [text-shadow:0_2px_40px_rgba(0,0,0,0.5)]
             whitespace-nowrap
           "
