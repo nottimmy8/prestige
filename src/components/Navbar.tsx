@@ -87,8 +87,9 @@ const Navbar: React.FC = () => {
 
         {/* ── CTA Button — w-[167px] h-[52px] p-[10px] gap-[10px] ── */}
         <a
-          href="#contact"
-          onClick={(e) => handleNavClick(e, "#contact")}
+          href="https://wa.me/2347055412975"
+          target="_blank"
+          rel="noopener noreferrer"
           className="
             hidden lg:inline-flex items-center justify-center flex-shrink-0
             w-[167px] h-[52px] p-[10px] gap-[10px]
@@ -169,8 +170,10 @@ const Navbar: React.FC = () => {
 
             {/* Mobile CTA */}
             <a
-              href="#contact"
-              onClick={(e) => handleNavClick(e, "#contact")}
+              href="https://wa.me/2347055412975"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => setMenuOpen(false)}
               className="
                 mt-2 inline-flex items-center justify-center
                 w-full h-[48px] p-[10px] gap-[10px]

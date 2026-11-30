@@ -5,14 +5,26 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import sliderImg from "../assets/sliderImg.png";
+import slide1 from "../assets/slide1.jpg";
+import slide2 from "../assets/slide2.png";
+import slide3 from "../assets/slide3.png";
+import slide4 from "../assets/slide4.jpg";
+import slide6 from "../assets/slide6.jpg";
+import slide7 from "../assets/slide7.jpg";
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const HEADLINE_TEXT =
   "A COLLECTIVE OF EXPERTS COMMITTED TO DELIVERING EXCELLENCE";
 
-const CARD_OFFSETS = ["0%", "20%", "40%", "0%", "20%", "40%"];
+const SLIDE_IMAGES = [
+  { src: slide1, alt: "Prestige Imagery portfolio 1" },
+  { src: slide2, alt: "Prestige Imagery portfolio 2" },
+  { src: slide3, alt: "Prestige Imagery portfolio 3" },
+  { src: slide4, alt: "Prestige Imagery portfolio 4" },
+  { src: slide6, alt: "Prestige Imagery portfolio 5" },
+  { src: slide7, alt: "Prestige Imagery portfolio 6" },
+];
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -89,17 +101,17 @@ const ScrollFillHeadline: React.FC<ScrollFillHeadlineProps> = ({
 // ─── Marquee Image Card ───────────────────────────────────────────────────────
 
 interface MarqueeCardProps {
-  offsetX: string;
+  src: string;
+  alt: string;
 }
 
-const MarqueeCard: React.FC<MarqueeCardProps> = ({ offsetX }) => (
-  <div className="flex-shrink-0 w-[220px] h-[270px] sm:w-[260px] sm:h-[320px] lg:w-[280px] lg:h-[340px] rounded-xl overflow-hidden select-none">
+const MarqueeCard: React.FC<MarqueeCardProps> = ({ src, alt }) => (
+  <div className="flex-shrink-0 w-[220px] h-[270px] sm:w-[260px] sm:h-[320px] lg:w-[280px] lg:h-[340px] rounded-xl overflow-hidden select-none bg-neutral-100">
     <img
-      src={sliderImg}
-      alt="Portfolio showcase"
+      src={src}
+      alt={alt}
       draggable={false}
-      className="w-full h-full object-cover"
-      style={{ objectPosition: `${offsetX} center` }}
+      className="w-full h-full object-cover object-top"
     />
   </div>
 );
@@ -116,7 +128,7 @@ const About: React.FC = () => {
   });
 
   // Duplicate cards so the marquee loops seamlessly
-  const cards = [...CARD_OFFSETS, ...CARD_OFFSETS];
+  const cards = [...SLIDE_IMAGES, ...SLIDE_IMAGES];
 
   return (
     <section
@@ -217,8 +229,8 @@ const About: React.FC = () => {
             />
 
             <div className="marquee-track flex gap-4 sm:gap-5">
-              {cards.map((offset, i) => (
-                <MarqueeCard key={i} offsetX={offset} />
+              {cards.map((card, i) => (
+                <MarqueeCard key={i} src={card.src} alt={card.alt} />
               ))}
             </div>
           </motion.div>

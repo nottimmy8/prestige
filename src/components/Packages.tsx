@@ -3,54 +3,105 @@ import { AnimatePresence, motion } from "framer-motion";
 
 // ─── Types & Data ─────────────────────────────────────────────────────────────
 
+type PackageCategory = "photography" | "cinematography";
+
 interface PackageTier {
   id: string;
   name: string;
-  price: string;
   features: string[];
 }
 
-const PACKAGES: PackageTier[] = [
+const CATEGORY_TABS: { key: PackageCategory; label: string; heading: string }[] = [
   {
-    id: "basic",
-    name: "BASIC",
-    price: "$50",
-    features: [
-      "Up to 50 high resolution photos.",
-      "Online gallery access.",
-      "High-resolution digital files.",
-      "2-week delivery time.",
-      "No prints included.",
-      "No outfit changes.",
-    ],
+    key: "photography",
+    label: "Photography",
+    heading: "EXPLORE PHOTOGRAPHY PACKAGE",
   },
   {
-    id: "standard",
-    name: "STANDARD",
-    price: "$200",
-    features: [
-      "Up to 50 high resolution photos.",
-      "Online gallery access.",
-      "High-resolution digital files.",
-      "2-week delivery time.",
-      "No prints included.",
-      "No outfit changes.",
-    ],
-  },
-  {
-    id: "premium",
-    name: "PREMIUM",
-    price: "$500",
-    features: [
-      "Up to 50 high resolution photos.",
-      "Online gallery access.",
-      "High-resolution digital files.",
-      "2-week delivery time.",
-      "No prints included.",
-      "No outfit changes.",
-    ],
+    key: "cinematography",
+    label: "Cinematography",
+    heading: "EXPLORE CINEMATOGRAPHY PACKAGE",
   },
 ];
+
+const PACKAGES_BY_CATEGORY: Record<PackageCategory, PackageTier[]> = {
+  photography: [
+    {
+      id: "basic",
+      name: "BASIC",
+      features: [
+        "Ideal for quick portraits or small sessions.",
+        "Curated selection of edited photos.",
+        "Private online gallery delivery.",
+        "Single location & outfit setup.",
+        "Flexible add-ons available on request.",
+        "Contact us to tailor this package.",
+      ],
+    },
+    {
+      id: "standard",
+      name: "STANDARD",
+      features: [
+        "Great for personal brands, shoots, or events.",
+        "Expanded set of professionally retouched photos.",
+        "Online gallery & high-resolution downloads.",
+        "Multiple looks or location options.",
+        "Priority turnaround available.",
+        "Contact us for custom shoot details.",
+      ],
+    },
+    {
+      id: "premium",
+      name: "PREMIUM",
+      features: [
+        "Full-scale coverage for campaigns & milestones.",
+        "Comprehensive edited photo collection.",
+        "Creative direction & styling support.",
+        "Multiple locations & extended shoot time.",
+        "Print-ready files & custom deliverables.",
+        "Contact us to plan your full production.",
+      ],
+    },
+  ],
+  cinematography: [
+    {
+      id: "basic",
+      name: "BASIC",
+      features: [
+        "Ideal for short reels, promos, or highlights.",
+        "Professionally edited short-form video.",
+        "Clean color grading & licensed audio.",
+        "Single location filming session.",
+        "Digital delivery ready for social & web.",
+        "Contact us to discuss your video idea.",
+      ],
+    },
+    {
+      id: "standard",
+      name: "STANDARD",
+      features: [
+        "Built for brand stories, events, and features.",
+        "Full highlight film plus social cutdowns.",
+        "Multi-angle filming & pro sound capture.",
+        "Color grading & custom title graphics.",
+        "Multiple scenes or location setups.",
+        "Contact us for tailored filming options.",
+      ],
+    },
+    {
+      id: "premium",
+      name: "PREMIUM",
+      features: [
+        "Complete production for commercials & films.",
+        "Full-length feature & promotional edits.",
+        "Concept development & creative direction.",
+        "Cinema-grade lighting, crew & audio.",
+        "Multi-day or multi-location scheduling.",
+        "Contact us to scope your full project.",
+      ],
+    },
+  ],
+};
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -72,13 +123,12 @@ const PackageCard: React.FC<PackageCardProps> = ({
   onBook,
 }) => (
   <motion.div
-    initial={{ opacity: 0, y: 28 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true, amount: 0.2 }}
+    initial={{ opacity: 0, y: 24 }}
+    animate={{ opacity: 1, y: 0 }}
     whileHover={{ y: -6 }}
     transition={{
-      duration: 0.7,
-      delay: index * 0.12,
+      duration: 0.55,
+      delay: index * 0.09,
       ease: EASE_OUT_EXPO,
       y: { duration: 0.25, ease: EASE_OUT_EXPO },
     }}
@@ -127,7 +177,7 @@ const PackageCard: React.FC<PackageCardProps> = ({
     >
       <path
         d="M 23 0 L 23 23 L 0 23"
-        stroke={isSelected ? "#0A0A0A" : "#FAF5EB"}
+        stroke={isSelected ? "#0A0A0A" : "#6E6A64"}
         strokeWidth={isSelected ? 2 : 1.25}
       />
     </svg>
@@ -146,14 +196,11 @@ const PackageCard: React.FC<PackageCardProps> = ({
       `}
     >
       <div>
-        {/* ── Tier & Price Header ── */}
-        <div className="flex items-baseline justify-between gap-4 mb-7">
+        {/* ── Tier Header (no price tag) ── */}
+        <div className="mb-7">
           <h3 className="font-neue font-medium uppercase text-[24px] sm:text-[26px] leading-none tracking-[-0.01em] text-[#0A0A0A]">
             {pkg.name}
           </h3>
-          <span className="font-neue font-medium text-[24px] sm:text-[26px] leading-none tracking-[-0.01em] text-[#0A0A0A]">
-            {pkg.price}
-          </span>
         </div>
 
         {/* ── Feature List ── */}
@@ -161,11 +208,11 @@ const PackageCard: React.FC<PackageCardProps> = ({
           {pkg.features.map((feature, fIdx) => (
             <li
               key={fIdx}
-              className="flex items-center gap-3 font-inter text-[13px] sm:text-[14px] leading-[1.45] text-[#1A1A1A] transition-transform duration-200 group-hover:translate-x-0.5"
+              className="flex items-start gap-3 font-inter text-[13px] sm:text-[14px] leading-[1.45] text-[#1A1A1A] transition-transform duration-200 group-hover:translate-x-0.5"
             >
               <span
                 aria-hidden="true"
-                className="w-2.5 h-2.5 rounded-full border-[2.5px] border-[#0A0A0A] flex-shrink-0"
+                className="w-2.5 h-2.5 mt-1 rounded-full border-[2.5px] border-[#0A0A0A] flex-shrink-0"
               />
               <span>{feature}</span>
             </li>
@@ -194,7 +241,7 @@ const PackageCard: React.FC<PackageCardProps> = ({
           }
         `}
       >
-        Get Started Now
+        Contact For Details
       </motion.button>
     </article>
   </motion.div>
@@ -203,9 +250,17 @@ const PackageCard: React.FC<PackageCardProps> = ({
 // ─── Packages Section ─────────────────────────────────────────────────────────
 
 const Packages: React.FC = () => {
+  const [category, setCategory] = useState<PackageCategory>("photography");
   const [selectedId, setSelectedId] = useState<string>("standard");
   const [bookingPkg, setBookingPkg] = useState<PackageTier | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [details, setDetails] = useState("");
+
+  const activeTab =
+    CATEGORY_TABS.find((t) => t.key === category) ?? CATEGORY_TABS[0];
+  const packages = PACKAGES_BY_CATEGORY[category];
 
   useEffect(() => {
     if (!bookingPkg) return;
@@ -221,50 +276,104 @@ const Packages: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!bookingPkg) return;
+    const text = encodeURIComponent(
+      `Hello Prestige Imagery! I'm interested in the ${activeTab.label} - ${bookingPkg.name} package.\n\nName: ${name}\nEmail: ${email}\nDetails: ${details}`
+    );
+    window.open(`https://wa.me/2347055412975?text=${text}`, "_blank", "noopener,noreferrer");
     setSubmitted(true);
   };
 
   return (
     <section
       id="packages"
-      aria-label="Explore Photography Package"
+      aria-label={activeTab.heading}
       className="w-full bg-[#F4EDE5] py-20 md:py-28 lg:py-[130px]"
     >
       <div className="max-w-[1500px] mx-auto px-6 sm:px-8 lg:px-12">
-        {/* ── Section Heading ── */}
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
-          className="
-            text-center font-neue font-bold uppercase
-            text-[clamp(28px,4vw,52px)] leading-none tracking-[-0.03em]
-            text-[#0A0A0A] mb-14 md:mb-16
-          "
-        >
-          EXPLORE PHOTOGRAPHY PACKAGE
-        </motion.h2>
+        {/* ── Dynamic Section Heading ── */}
+        <AnimatePresence mode="wait">
+          <motion.h2
+            key={activeTab.heading}
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.35, ease: EASE_OUT_EXPO }}
+            className="
+              text-center font-neue font-bold uppercase
+              text-[clamp(26px,4vw,52px)] leading-none tracking-[-0.03em]
+              text-[#0A0A0A] mb-7 md:mb-8
+            "
+          >
+            {activeTab.heading}
+          </motion.h2>
+        </AnimatePresence>
 
-        {/* ── 3-Column Pricing Grid ── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 px-2 sm:px-0">
-          {PACKAGES.map((pkg, index) => (
-            <PackageCard
-              key={pkg.id}
-              pkg={pkg}
-              index={index}
-              isSelected={selectedId === pkg.id}
-              onSelect={() => setSelectedId(pkg.id)}
-              onBook={() => {
-                setSubmitted(false);
-                setBookingPkg(pkg);
-              }}
-            />
-          ))}
+        {/* ── Category Pill Toggle (Photography | Cinematography) ── */}
+        <div className="flex justify-center mb-12 md:mb-14">
+          <div
+            role="tablist"
+            aria-label="Package category"
+            className="inline-flex items-center rounded-full border border-[#0A0A0A]/45 p-1 bg-transparent"
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const isActive = category === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setCategory(tab.key)}
+                  className={`
+                    relative px-6 sm:px-7 py-2 rounded-full cursor-pointer
+                    font-inter text-[12px] sm:text-[13px] font-medium
+                    transition-colors duration-200 whitespace-nowrap
+                    ${isActive ? "text-white" : "text-[#0A0A0A] hover:text-[#0A0A0A]/70"}
+                  `}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="packages-category-pill"
+                      transition={{ duration: 0.32, ease: EASE_OUT_EXPO }}
+                      className="absolute inset-0 rounded-full bg-[#222222]"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        {/* ── 3-Column Package Grid (animated on category switch) ── */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={category}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-10 lg:gap-12 px-2 sm:px-0"
+          >
+            {packages.map((pkg, index) => (
+              <PackageCard
+                key={`${category}-${pkg.id}`}
+                pkg={pkg}
+                index={index}
+                isSelected={selectedId === pkg.id}
+                onSelect={() => setSelectedId(pkg.id)}
+                onBook={() => {
+                  setSubmitted(false);
+                  setBookingPkg(pkg);
+                }}
+              />
+            ))}
+          </motion.div>
+        </AnimatePresence>
       </div>
 
-      {/* ── Interactive Booking Modal ── */}
+      {/* ── Interactive Inquiry Modal ── */}
       <AnimatePresence>
         {bookingPkg && (
           <motion.div
@@ -275,7 +384,7 @@ const Packages: React.FC = () => {
             onClick={() => setBookingPkg(null)}
             role="dialog"
             aria-modal="true"
-            aria-label={`Book ${bookingPkg.name} package`}
+            aria-label={`Inquire about ${activeTab.label} ${bookingPkg.name} package`}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4"
           >
             <motion.div
@@ -289,16 +398,16 @@ const Packages: React.FC = () => {
               <div className="flex items-start justify-between gap-4 mb-6">
                 <div>
                   <span className="font-inter text-[10px] font-semibold tracking-[0.2em] uppercase text-neutral-500">
-                    Selected Package
+                    {activeTab.label} Inquiry
                   </span>
                   <h3 className="font-neue font-bold uppercase text-[26px] leading-tight mt-1">
-                    {bookingPkg.name} &mdash; {bookingPkg.price}
+                    {bookingPkg.name} Package
                   </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setBookingPkg(null)}
-                  aria-label="Close booking modal"
+                  aria-label="Close inquiry modal"
                   className="w-8 h-8 rounded-md border border-neutral-300 flex items-center justify-center text-neutral-600 hover:bg-[#0A0A0A] hover:text-white transition-colors cursor-pointer"
                 >
                   &times;
@@ -312,11 +421,12 @@ const Packages: React.FC = () => {
                   className="py-6 text-center"
                 >
                   <p className="font-neue font-medium text-[20px] mb-2">
-                    Booking Request Received
+                    Inquiry Received
                   </p>
                   <p className="font-inter text-[13px] text-neutral-600 mb-6">
-                    We&rsquo;ll reach out within 24 hours to confirm your{" "}
-                    {bookingPkg.name} session.
+                    We&rsquo;ll reach out within 24 hours with custom details
+                    and pricing for your {activeTab.label.toLowerCase()}{" "}
+                    {bookingPkg.name} request.
                   </p>
                   <button
                     type="button"
@@ -335,6 +445,8 @@ const Packages: React.FC = () => {
                     <input
                       type="text"
                       required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
                       placeholder="Your name"
                       className="w-full h-11 px-3.5 bg-white border border-neutral-300 rounded-md font-inter text-[13px] text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
                     />
@@ -346,25 +458,30 @@ const Packages: React.FC = () => {
                     <input
                       type="email"
                       required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@example.com"
                       className="w-full h-11 px-3.5 bg-white border border-neutral-300 rounded-md font-inter text-[13px] text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
                     />
                   </div>
                   <div>
                     <label className="block font-inter text-[11px] font-medium uppercase tracking-[0.08em] text-neutral-600 mb-1.5">
-                      Preferred Shoot Date
+                      What Are You Looking For?
                     </label>
-                    <input
-                      type="date"
+                    <textarea
+                      rows={3}
                       required
-                      className="w-full h-11 px-3.5 bg-white border border-neutral-300 rounded-md font-inter text-[13px] text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A]"
+                      value={details}
+                      onChange={(e) => setDetails(e.target.value)}
+                      placeholder="Tell us about your shoot, event, preferred date, or any questions..."
+                      className="w-full p-3.5 bg-white border border-neutral-300 rounded-md font-inter text-[13px] text-[#0A0A0A] focus:outline-none focus:border-[#0A0A0A] resize-none"
                     />
                   </div>
                   <button
                     type="submit"
                     className="mt-2 h-[48px] w-full bg-[#0A0A0A] text-white font-inter text-[12px] font-semibold tracking-[0.06em] uppercase rounded-md hover:bg-neutral-800 transition-colors cursor-pointer"
                   >
-                    Confirm {bookingPkg.name} Session
+                    Chat on WhatsApp
                   </button>
                 </form>
               )}

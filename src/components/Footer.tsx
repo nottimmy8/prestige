@@ -12,13 +12,18 @@ const NAV_LINKS = [
 ];
 
 const CONTACT = {
-  email:   "Prestigeimageryemail.com",
-  address: "130 Lekki Way. Allentown, Lagos Nigeria",
-  phone:   "(+234) 815-010-4943",
+  email:    "Prestigeimageryemail.com",
+  address:  "130 Lekki Way. Allentown, Lagos Nigeria",
+  phone:    "07055412975",
+  whatsapp: "https://wa.me/2347055412975",
 };
 
 const SOCIALS = [
-  { label: "INSTAGRAM",  href: "https://instagram.com" },
+  {
+    label: "INSTAGRAM",
+    href: "https://www.instagram.com/prestigeimagery__?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw==",
+  },
+  { label: "WHATSAPP", href: "https://wa.me/2347055412975" },
   { label: "X / TWITTER", href: "https://x.com" },
 ];
 
@@ -85,7 +90,14 @@ const Footer: React.FC = () => (
           <p className="font-inter text-[12px] text-white/70 leading-[1.65]">
             {CONTACT.address}
             <br />
-            {CONTACT.phone}
+            <a
+              href={CONTACT.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-white/80 no-underline hover:text-white transition-colors duration-200"
+            >
+              WhatsApp: {CONTACT.phone}
+            </a>
           </p>
         </address>
 
