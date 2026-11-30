@@ -5,7 +5,7 @@ import Navbar from "./Navbar";
 
 // ─── Media assets ────────────────────────────────────────────────────────────
 
-import heroBanner from "../assets/heroBanner.gif";
+// import heroBanner from "../assets/heroBanner.gif";
 import hero1 from "../assets/hero1.mp4";
 import cut1 from "../assets/cut1.jpg";
 import cut2 from "../assets/cut2.jpg";
@@ -36,7 +36,7 @@ type MediaSlide =
 const GIF_DURATION_MS = 5000;
 
 const SLIDES: MediaSlide[] = [
-  { type: "image", src: heroBanner, duration: GIF_DURATION_MS },
+  // { type: "image", src: heroBanner, duration: GIF_DURATION_MS },
   { type: "video", src: hero1, duration: GIF_DURATION_MS },
   { type: "video", src: heroVideo, duration: 7000 },
   { type: "split", left: cut1, right: cut2, duration: GIF_DURATION_MS },
@@ -107,16 +107,8 @@ const SplitImageSlide: React.FC<{ left: string; right: string }> = ({
     {...slideTransition}
     className="absolute inset-0 grid grid-cols-2 w-full h-full"
   >
-    <img
-      src={left}
-      alt=""
-      className="w-full h-full object-cover object-top"
-    />
-    <img
-      src={right}
-      alt=""
-      className="w-full h-full object-cover object-top"
-    />
+    <img src={left} alt="" className="w-full h-full object-cover object-top" />
+    <img src={right} alt="" className="w-full h-full object-cover object-top" />
   </motion.div>
 );
 
