@@ -1,5 +1,6 @@
 import React from "react";
 import Hero from "./components/Hero";
+import OurVision from "./components/OurVision";
 import About from "./components/About";
 import Services from "./components/Services";
 import FeaturedWorks from "./components/FeaturedWorks";
@@ -11,6 +12,7 @@ import Footer from "./components/Footer";
 
 const App: React.FC = () => (
   <main>
+    <OurVision />
     <Hero />
     <About />
     <Services />
