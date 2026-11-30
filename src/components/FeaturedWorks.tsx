@@ -7,7 +7,8 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import hero2Video from "../assets/hero2.mp4";
+import featured2 from "../assets/featured2.mp4";
+import featured3 from "../assets/featured3.mp4";
 import video01 from "../assets/prestigeimagery___2026-06-24_10-57-15_3926737416684169995_14515437064.mp4";
 import video02 from "../assets/kadi.clo_2026-11-05_03-52-19_4023672246616983791_4164812381.mp4";
 import video03 from "../assets/prestigeimagery___2026-09-23_11-50-28_3992719197899680197_14515437064.mp4";
@@ -25,34 +26,41 @@ interface FeaturedWork {
 
 const FEATURED_WORKS: FeaturedWork[] = [
   {
+    id: "02",
+    title: "PRESTIGE SHOWCASE",
+    category: "CINEMATOGRAPHY & BRAND",
+    video: featured2,
+  },
+  {
     id: "01",
     title: "PRESTIGE SHOWCASE",
     category: "CINEMATOGRAPHY & BRAND",
-    video: hero2Video,
+    video: featured3,
   },
+
   {
     id: "02",
-    title: "MORIRE WEDDING SHOOT",
-    category: "WEDDING & EDITORIAL",
-    video: video01,
-  },
-  {
-    id: "03",
     title: "KADI.CLO CAMPAIGN",
     category: "FASHION & COMMERCIAL",
     video: video02,
   },
   {
-    id: "04",
+    id: "03",
     title: "PRESTIGE EDITORIAL",
     category: "CREATIVE DIRECTION",
     video: video03,
   },
   {
-    id: "05",
+    id: "04",
     title: "CORPORATE PRODUCTION",
     category: "CORPORATE & INSTITUTIONAL",
     video: corporateVideo,
+  },
+  {
+    id: "05",
+    title: "MORIRE WEDDING SHOOT",
+    category: "WEDDING & EDITORIAL",
+    video: video01,
   },
 ];
 
@@ -84,20 +92,20 @@ const ParallaxVideoSlide: React.FC<ParallaxVideoSlideProps> = ({
   const y = useTransform(
     progress,
     index === 0 ? [0, end] : [enterStart, enterEnd, end],
-    index === 0 ? ["0%", "-10%"] : ["100%", "0%", "-10%"]
+    index === 0 ? ["0%", "-10%"] : ["100%", "0%", "-10%"],
   );
 
   // Inner video scale & opacity for cinematic parallax depth
   const scale = useTransform(
     progress,
     index === 0 ? [0, end] : [enterStart, enterEnd, end],
-    index === 0 ? [1, 1.08] : [1.12, 1, 1.08]
+    index === 0 ? [1, 1.08] : [1.12, 1, 1.08],
   );
 
   const overlayOpacity = useTransform(
     progress,
     index === 0 ? [0, end] : [enterStart, enterEnd, end],
-    index === 0 ? [0.25, 0.55] : [0.5, 0.25, 0.55]
+    index === 0 ? [0.25, 0.55] : [0.5, 0.25, 0.55],
   );
 
   return (
@@ -143,7 +151,7 @@ const FeaturedWorks: React.FC = () => {
     const total = FEATURED_WORKS.length;
     const nextIndex = Math.min(
       total - 1,
-      Math.max(0, Math.floor(latest * total))
+      Math.max(0, Math.floor(latest * total)),
     );
     if (nextIndex !== activeIndex) {
       setActiveIndex(nextIndex);
@@ -220,9 +228,7 @@ const FeaturedWorks: React.FC = () => {
                     <span
                       key={work.id}
                       className={`h-[2px] rounded-full transition-all duration-300 ${
-                        idx === activeIndex
-                          ? "w-8 bg-white"
-                          : "w-3 bg-white/35"
+                        idx === activeIndex ? "w-8 bg-white" : "w-3 bg-white/35"
                       }`}
                     />
                   ))}
