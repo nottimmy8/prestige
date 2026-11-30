@@ -170,9 +170,10 @@ const About: React.FC = () => {
             className="w-full lg:w-[360px] flex-shrink-0 flex flex-col gap-7 lg:pt-2"
           >
             <p className="font-inter text-[14px] leading-[1.8] text-neutral-600">
-              I don&apos;t just take pictures — I create visual stories that
-              capture emotion and meaning. From bold commercial shoots to
-              authentic editorial moments, my lens brings your vision to life.
+              Prestige Imagery is a premium creative production company
+              specializing in photography, cinematography, and visual
+              storytelling for fashion brands, luxury brands, corporate
+              organizations, personalities, documentaries, commercial projects
             </p>
 
             <div className="flex flex-wrap items-center gap-3.5">
