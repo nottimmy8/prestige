@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import frame4 from "../assets/Frame 4.png";
 import Navbar from "./Navbar";
@@ -7,7 +7,8 @@ import Navbar from "./Navbar";
 
 import heroBanner from "../assets/heroBanner.gif";
 import hero1 from "../assets/hero1.mp4";
-import hero2 from "../assets/hero2.MOV";
+import cut1 from "../assets/cut1.jpg";
+import cut2 from "../assets/cut2.jpg";
 import slide3 from "../assets/slide3.png";
 import videography from "../assets/videography.png";
 import heroVideo from "../assets/theluxurynetworkng_2026-05-29_01-07-56_3907597995238425258_5567737914.mp4";
@@ -16,12 +17,19 @@ import heroVideo from "../assets/theluxurynetworkng_2026-05-29_01-07-56_39075979
 
 type CornerPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
-interface MediaSlide {
-  type: "image" | "video";
-  src: string;
-  /** Duration in ms this slide stays visible (0 = wait for video onEnded) */
-  duration: number;
-}
+type MediaSlide =
+  | {
+      type: "image" | "video";
+      src: string;
+      /** Duration in ms this slide stays visible (0 = wait for video onEnded) */
+      duration: number;
+    }
+  | {
+      type: "split";
+      left: string;
+      right: string;
+      duration: number;
+    };
 
 // ─── Slide data ──────────────────────────────────────────────────────────────
 
@@ -31,7 +39,7 @@ const SLIDES: MediaSlide[] = [
   { type: "image", src: heroBanner, duration: GIF_DURATION_MS },
   { type: "video", src: hero1, duration: GIF_DURATION_MS },
   { type: "video", src: heroVideo, duration: 7000 },
-  { type: "video", src: hero2, duration: GIF_DURATION_MS },
+  { type: "split", left: cut1, right: cut2, duration: GIF_DURATION_MS },
   { type: "image", src: videography, duration: 4000 },
   { type: "image", src: slide3, duration: 4000 },
 ];
@@ -91,21 +99,55 @@ const ImageSlide: React.FC<{ src: string }> = ({ src }) => (
   />
 );
 
+const SplitImageSlide: React.FC<{ left: string; right: string }> = ({
+  left,
+  right,
+}) => (
+  <motion.div
+    {...slideTransition}
+    className="absolute inset-0 grid grid-cols-2 w-full h-full"
+  >
+    <img
+      src={left}
+      alt=""
+      className="w-full h-full object-cover object-top"
+    />
+    <img
+      src={right}
+      alt=""
+      className="w-full h-full object-cover object-top"
+    />
+  </motion.div>
+);
+
 const VideoSlide: React.FC<{
   src: string;
   onEnded: () => void;
-}> = ({ src, onEnded }) => (
-  <motion.video
-    key={src}
-    src={src}
-    autoPlay
-    muted
-    playsInline
-    onEnded={onEnded}
-    {...slideTransition}
-    className="absolute inset-0 w-full h-full object-cover"
-  />
-);
+}> = ({ src, onEnded }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.muted = true;
+    el.play().catch(() => {});
+  }, [src]);
+
+  return (
+    <motion.video
+      ref={videoRef}
+      key={src}
+      src={src}
+      autoPlay
+      muted
+      playsInline
+      preload="auto"
+      onEnded={onEnded}
+      {...slideTransition}
+      className="absolute inset-0 w-full h-full object-cover"
+    />
+  );
+};
 
 // ─── Progress dots ───────────────────────────────────────────────────────────
 
@@ -171,6 +213,12 @@ const Hero: React.FC = () => {
               key={`video-${current}`}
               src={SLIDES[current].src}
               onEnded={advance}
+            />
+          ) : SLIDES[current].type === "split" ? (
+            <SplitImageSlide
+              key={`split-${current}`}
+              left={SLIDES[current].left}
+              right={SLIDES[current].right}
             />
           ) : (
             <ImageSlide key={`img-${current}`} src={SLIDES[current].src} />

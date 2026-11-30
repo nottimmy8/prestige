@@ -7,9 +7,11 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import hero2Video from "../assets/hero2.mp4";
 import video01 from "../assets/prestigeimagery___2026-06-24_10-57-15_3926737416684169995_14515437064.mp4";
 import video02 from "../assets/kadi.clo_2026-11-05_03-52-19_4023672246616983791_4164812381.mp4";
 import video03 from "../assets/prestigeimagery___2026-09-23_11-50-28_3992719197899680197_14515437064.mp4";
+import corporateVideo from "../assets/corprate.mp4";
 import scrollDialImg from "../assets/scroll.png";
 
 // ─── Types & Data ─────────────────────────────────────────────────────────────
@@ -24,21 +26,33 @@ interface FeaturedWork {
 const FEATURED_WORKS: FeaturedWork[] = [
   {
     id: "01",
+    title: "PRESTIGE SHOWCASE",
+    category: "CINEMATOGRAPHY & BRAND",
+    video: hero2Video,
+  },
+  {
+    id: "02",
     title: "MORIRE WEDDING SHOOT",
     category: "WEDDING & EDITORIAL",
     video: video01,
   },
   {
-    id: "02",
+    id: "03",
     title: "KADI.CLO CAMPAIGN",
     category: "FASHION & COMMERCIAL",
     video: video02,
   },
   {
-    id: "03",
+    id: "04",
     title: "PRESTIGE EDITORIAL",
     category: "CREATIVE DIRECTION",
     video: video03,
+  },
+  {
+    id: "05",
+    title: "CORPORATE PRODUCTION",
+    category: "CORPORATE & INSTITUTIONAL",
+    video: corporateVideo,
   },
 ];
 
@@ -165,7 +179,7 @@ const FeaturedWorks: React.FC = () => {
       </div>
 
       {/* ── Scroll-Driven Sticky Parallax Stage (100vh per video) ── */}
-      <div ref={containerRef} className="relative w-full h-[300vh]">
+      <div ref={containerRef} className="relative w-full h-[500vh]">
         <div className="sticky top-0 w-full h-screen overflow-hidden bg-black">
           {/* ── Stacked Parallax Videos ── */}
           {FEATURED_WORKS.map((work, index) => (

@@ -6,11 +6,11 @@ import {
   useSpring,
   useTransform,
 } from "framer-motion";
-import img01 from "../assets/img01.jpg";
-import img02 from "../assets/img02.jpg";
-import img03 from "../assets/img03.jpg";
-import img04 from "../assets/img04.jpg";
-import sliderImg from "../assets/sliderImg.png";
+import fashionImg from "../assets/fashion.png";
+import videographyImg from "../assets/videography.png";
+import documentaryImg from "../assets/documentary.png";
+import weddingShootImg from "../assets/weddingshoot.jpg";
+import luxuryBrandImg from "../assets/luxuryBrand.png";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -25,38 +25,38 @@ interface FilmCardItem {
 const FILM_CARDS: FilmCardItem[] = [
   {
     code: "01A",
-    label: "VIDEOGRAPHY",
-    description: "Cinematic motion & commercial storytelling.",
-    image: img01,
-    alt: "Videography session",
-  },
-  {
-    code: "02A",
-    label: "WEDDING SHOOT",
-    description: "Timeless editorial coverage of your special day.",
-    image: img03,
-    alt: "Wedding photography",
-  },
-  {
-    code: "03A",
-    label: "PHOTOGRAPHY",
-    description: "Bold portrait & fashion-forward studio direction.",
-    image: sliderImg,
+    label: "FASHION",
+    description: "Bold editorial & fashion-forward studio direction.",
+    image: fashionImg,
     alt: "Fashion photography",
   },
   {
-    code: "04A",
+    code: "02A",
+    label: "VIDEOGRAPHY",
+    description: "Cinematic motion & commercial storytelling.",
+    image: videographyImg,
+    alt: "Videography session",
+  },
+  {
+    code: "03A",
     label: "DOCUMENTARY",
     description: "Authentic behind-the-scenes & real-life narratives.",
-    image: img04,
+    image: documentaryImg,
     alt: "Documentary filming",
   },
   {
+    code: "04A",
+    label: "WEDDING SHOOT",
+    description: "Timeless editorial coverage of your special day.",
+    image: weddingShootImg,
+    alt: "Wedding shoot photography",
+  },
+  {
     code: "05A",
-    label: "PRODUCT SHOOT",
-    description: "Clean, high-contrast commercial product imagery.",
-    image: img02,
-    alt: "Product photography",
+    label: "LUXURY BRAND",
+    description: "Elevated campaign visuals for luxury houses.",
+    image: luxuryBrandImg,
+    alt: "Luxury brand content",
   },
 ];
 
