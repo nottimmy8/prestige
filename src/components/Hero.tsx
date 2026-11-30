@@ -9,7 +9,7 @@ import Navbar from "./Navbar";
 import hero1 from "../assets/hero1.mp4";
 import cut1 from "../assets/cut1.jpg";
 import cut2 from "../assets/cut2.jpg";
-import slide3 from "../assets/slide3.png";
+// import slide3 from "../assets/slide3.png";
 import videography from "../assets/videography.png";
 import heroVideo from "../assets/theluxurynetworkng_2026-05-29_01-07-56_3907597995238425258_5567737914.mp4";
 
@@ -41,7 +41,7 @@ const SLIDES: MediaSlide[] = [
   { type: "video", src: heroVideo, duration: 7000 },
   { type: "split", left: cut1, right: cut2, duration: GIF_DURATION_MS },
   { type: "image", src: videography, duration: 4000 },
-  { type: "image", src: slide3, duration: 4000 },
+  // { type: "image", src: slide3, duration: 4000 },
 ];
 
 // ─── Corner Bracket ──────────────────────────────────────────────────────────
