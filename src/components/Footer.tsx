@@ -5,17 +5,17 @@ import logo from "../assets/presitge-logo.png";
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
 const NAV_LINKS = [
-  { label: "HOME",     href: "#home" },
-  { label: "ABOUT",   href: "#about" },
-  { label: "SERVICES",href: "#services" },
-  { label: "PROJECTS",href: "#projects" },
+  { label: "HOME", href: "#home" },
+  { label: "ABOUT", href: "#about" },
+  { label: "SERVICES", href: "#services" },
+  { label: "PROJECTS", href: "#projects" },
 ];
 
 const CONTACT = {
-  email:    "Prestigeimageryemail.com",
-  address:  "130 Lekki Way. Allentown, Lagos Nigeria",
-  phone:    "07055412975",
-  whatsapp: "https://wa.me/2347055412975",
+  email: "📧 prestigeimagery6@gmail.com",
+  address: "BLK 3 NEW MOBA TOWN OFF MOBIL ROAD",
+  phone: "📞09167769692",
+  whatsapp: "https://wa.me/2349167769692",
 };
 
 const SOCIALS = [
@@ -23,8 +23,8 @@ const SOCIALS = [
     label: "INSTAGRAM",
     href: "https://www.instagram.com/prestigeimagery__?utm_source=ig_web_button_share_sheet&gwpx=ZDNlZDc0MzIxNw==",
   },
-  { label: "WHATSAPP", href: "https://wa.me/2347055412975" },
-  { label: "X / TWITTER", href: "https://x.com" },
+  { label: "WHATSAPP", href: "https://wa.me/2349167769692" },
+  // { label: "X / TWITTER", href: "https://x.com" },
 ];
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -44,7 +44,6 @@ const Footer: React.FC = () => (
   >
     {/* ── Main Footer Body ── */}
     <div className="relative max-w-[1500px] mx-auto px-6 sm:px-10 lg:px-14 pt-20 pb-14">
-
       {/* ── Watermark "PRESTIGE IMAGERY" behind content ── */}
       <div
         aria-hidden="true"
@@ -117,12 +116,14 @@ const Footer: React.FC = () => (
                 text-white no-underline whitespace-nowrap
                 transition-all duration-200
               "
-              onMouseEnter={e => {
-                (e.currentTarget as HTMLAnchorElement).style.backgroundColor = "#fff";
+              onMouseEnter={(e) => {
+                (e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                  "#fff";
                 (e.currentTarget as HTMLAnchorElement).style.color = FOOTER_BG;
               }}
-              onMouseLeave={e => {
-                (e.currentTarget as HTMLAnchorElement).style.backgroundColor = "";
+              onMouseLeave={(e) => {
+                (e.currentTarget as HTMLAnchorElement).style.backgroundColor =
+                  "";
                 (e.currentTarget as HTMLAnchorElement).style.color = "#fff";
               }}
             >

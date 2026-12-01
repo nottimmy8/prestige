@@ -270,7 +270,9 @@ const CaptureVision: React.FC = () => {
 
           {/* ── Book Now CTA ── */}
           <motion.a
-            href="#packages"
+            href="https://wa.me/2349167769692"
+            target="_blank"
+            rel="noopener noreferrer"
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}

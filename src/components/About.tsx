@@ -179,7 +179,9 @@ const About: React.FC = () => {
             <div className="flex flex-wrap items-center gap-3.5">
               {/* Book Now — filled */}
               <motion.a
-                href="#contact"
+                href="https://wa.me/2349167769692"
+                target="_blank"
+                rel="noopener noreferrer"
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.98 }}
                 transition={{ duration: 0.2 }}
