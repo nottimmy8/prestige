@@ -15,7 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: "HOME", href: "#home" },
   { label: "ABOUT", href: "#about" },
   { label: "SERVICES", href: "#services" },
-  { label: "PROJECTS", href: "#projects" },
+  { label: "OUR VISION", href: "#our-vision" },
 ];
 
 // ─── Navbar ───────────────────────────────────────────────────────────────────

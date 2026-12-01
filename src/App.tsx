@@ -12,9 +12,9 @@ import Footer from "./components/Footer";
 
 const App: React.FC = () => (
   <main>
-    <OurVision />
     <Hero />
     <About />
+    <OurVision />
     <Services />
     <FeaturedWorks />
     <Packages />

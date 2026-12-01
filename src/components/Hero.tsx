@@ -6,7 +6,7 @@ import Navbar from "./Navbar";
 // ─── Media assets ────────────────────────────────────────────────────────────
 
 // import heroBanner from "../assets/heroBanner.gif";
-import hero1 from "../assets/hero1_h264.mp4";
+import hero1 from "../assets/hero1.mp4"; // NOTE: original VP9 encoded; re‑encode to H.264 offline for full compatibility
 import cut1 from "../assets/cut1.jpg";
 import cut2 from "../assets/cut2.jpg";
 import cut3 from "../assets/cut3.jpg";
