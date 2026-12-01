@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import frame4 from "../assets/Frame 4.png";
 import Navbar from "./Navbar";
+import { useAutoPlayVideo } from "../hooks/useAutoPlayVideo";
 
 // ─── Media assets ────────────────────────────────────────────────────────────
 
@@ -150,12 +151,7 @@ const VideoSlide: React.FC<{
 }> = ({ src, onEnded }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
 
-  useEffect(() => {
-    const el = videoRef.current;
-    if (!el) return;
-    el.muted = true;
-    el.play().catch(() => {});
-  }, [src]);
+  useAutoPlayVideo(videoRef);
 
   return (
     <motion.div
@@ -175,7 +171,7 @@ const VideoSlide: React.FC<{
         preload="auto"
         onEnded={onEnded}
         onError={onEnded}
-        className="w-full h-full object-cover object-[center_20%] sm:object-contain"
+        className="w-full h-full object-cover object-[center_22%]"
       />
     </motion.div>
   );
@@ -188,7 +184,7 @@ const ProgressDots: React.FC<{
   current: number;
   onSelect: (i: number) => void;
 }> = ({ total, current, onSelect }) => (
-  <div className="absolute bottom-10 sm:bottom-14 lg:bottom-[72px] left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5">
+  <div className="absolute bottom-7 sm:bottom-10 lg:bottom-12 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2.5">
     {Array.from({ length: total }).map((_, i) => (
       <button
         key={i}
@@ -234,8 +230,7 @@ const Hero: React.FC = () => {
       aria-label="Hero"
       className="
         relative w-full overflow-hidden bg-[#090909]
-        min-h-[500px]
-        h-[72svh] sm:h-[clamp(560px,62vw,900px)]
+        h-[68svh] min-h-[380px] sm:h-[min(60vw,100svh)] max-h-screen
         flex flex-col
       "
     >
@@ -289,7 +284,7 @@ const Hero: React.FC = () => {
         <div className="flex-1" />
 
         {/* ── Headline ── */}
-        <div className="text-center px-5 pb-12 sm:px-8 sm:pb-14 lg:pb-16 pointer-events-none">
+        <div className="text-center px-5 pb-14 sm:px-8 sm:pb-16 lg:pb-20 pointer-events-none">
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

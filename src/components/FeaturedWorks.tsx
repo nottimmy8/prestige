@@ -7,6 +7,7 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
+import { useAutoPlayVideo } from "../hooks/useAutoPlayVideo";
 import featured2 from "../assets/featured2.MP4";
 import featured3 from "../assets/featured3.MP4";
 import video01 from "../assets/prestigeimagery___2026-06-24_10-57-15_3926737416684169995_14515437064.mp4";
@@ -71,6 +72,7 @@ const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
 interface ParallaxVideoSlideProps {
   work: FeaturedWork;
   index: number;
+  activeIndex: number;
   total: number;
   progress: MotionValue<number>;
 }
@@ -78,9 +80,15 @@ interface ParallaxVideoSlideProps {
 const ParallaxVideoSlide: React.FC<ParallaxVideoSlideProps> = ({
   work,
   index,
+  activeIndex,
   total,
   progress,
 }) => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const isVisible = index === activeIndex || index === activeIndex + 1;
+
+  useAutoPlayVideo(videoRef, { enabled: isVisible, threshold: 0.05 });
+
   const segmentSize = 1 / total;
   const start = index * segmentSize;
   const end = (index + 1) * segmentSize;
@@ -114,12 +122,13 @@ const ParallaxVideoSlide: React.FC<ParallaxVideoSlideProps> = ({
       className="absolute inset-0 w-full h-full overflow-hidden bg-black will-change-transform"
     >
       <motion.video
+        ref={videoRef}
         src={work.video}
         autoPlay
         loop
         muted
         playsInline
-        preload="auto"
+        preload={index <= activeIndex + 1 ? "auto" : "metadata"}
         style={{ scale }}
         className="w-full h-full object-cover will-change-transform"
       />
@@ -195,6 +204,7 @@ const FeaturedWorks: React.FC = () => {
               key={work.id}
               work={work}
               index={index}
+              activeIndex={activeIndex}
               total={FEATURED_WORKS.length}
               progress={scrollYProgress}
             />
