@@ -26,38 +26,38 @@ interface FeaturedWork {
 
 const FEATURED_WORKS: FeaturedWork[] = [
   {
-    id: "02",
-    title: "PRESTIGE SHOWCASE",
-    category: "CINEMATOGRAPHY & BRAND",
+    id: "01",
+    title: "LAJWH EXPO",
+    category: "CORPORATE & COMMERCIAL",
     video: featured2,
   },
   {
-    id: "01",
-    title: "PRESTIGE SHOWCASE",
+    id: "02",
+    title: "OLSMO FARMS",
     category: "CINEMATOGRAPHY & BRAND",
     video: featured3,
   },
 
   {
-    id: "02",
+    id: "03",
     title: "KADI.CLO CAMPAIGN",
     category: "FASHION & COMMERCIAL",
     video: video02,
   },
   {
-    id: "03",
+    id: "04",
     title: "PRESTIGE EDITORIAL",
     category: "CREATIVE DIRECTION",
     video: video03,
   },
   {
-    id: "04",
-    title: "CORPORATE PRODUCTION",
+    id: "05",
+    title: "WOOD STYLE",
     category: "CORPORATE & INSTITUTIONAL",
     video: corporateVideo,
   },
   {
-    id: "05",
+    id: "06",
     title: "MORIRE WEDDING SHOOT",
     category: "WEDDING & EDITORIAL",
     video: video01,
