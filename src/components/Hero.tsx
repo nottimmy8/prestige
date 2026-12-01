@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import frame4 from "../assets/Frame 4.png";
 import Navbar from "./Navbar";
 import { useAutoPlayVideo } from "../hooks/useAutoPlayVideo";
@@ -104,21 +104,25 @@ const CornerBracket: React.FC<{ position: CornerPosition }> = ({
 // ─── Slide renderers ─────────────────────────────────────────────────────────
 
 const slideTransition = {
-  initial: { opacity: 0, scale: 1.03 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 1.01 },
-  transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] as const },
+  duration: 0.9,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
-const ImageSlide: React.FC<{ src: string; objectPosition?: string }> = ({
-  src,
-  objectPosition = "object-center",
-}) => (
+const ImageSlide: React.FC<{
+  src: string;
+  objectPosition?: string;
+  isActive: boolean;
+}> = ({ src, objectPosition = "object-center", isActive }) => (
   <motion.img
-    key={src}
     src={src}
     alt=""
-    {...slideTransition}
+    initial={false}
+    animate={{
+      opacity: isActive ? 1 : 0,
+      scale: isActive ? 1 : 1.02,
+    }}
+    transition={slideTransition}
+    style={{ zIndex: isActive ? 2 : 0 }}
     className={`absolute inset-0 w-full h-full object-cover ${objectPosition}`}
   />
 );
@@ -127,9 +131,23 @@ const SplitImageSlide: React.FC<{
   left: string;
   right: string;
   objectPosition?: string;
-}> = ({ left, right, objectPosition = "object-[center_20%]" }) => (
+  isActive: boolean;
+  isFallback?: boolean;
+}> = ({
+  left,
+  right,
+  objectPosition = "object-[center_20%]",
+  isActive,
+  isFallback = false,
+}) => (
   <motion.div
-    {...slideTransition}
+    initial={false}
+    animate={{
+      opacity: isActive ? 1 : isFallback ? 1 : 0,
+      scale: isActive ? 1 : 1.02,
+    }}
+    transition={slideTransition}
+    style={{ zIndex: isActive ? 2 : isFallback ? 1 : 0 }}
     className="absolute inset-0 grid grid-cols-2 w-full h-full bg-[#090909]"
   >
     <img
@@ -147,30 +165,68 @@ const SplitImageSlide: React.FC<{
 
 const VideoSlide: React.FC<{
   src: string;
+  isActive: boolean;
+  onReady: () => void;
+  onError: () => void;
   onEnded: () => void;
-}> = ({ src, onEnded }) => {
+}> = ({ src, isActive, onReady, onError, onEnded }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [hasFrame, setHasFrame] = useState(false);
 
-  useAutoPlayVideo(videoRef);
+  useAutoPlayVideo(videoRef, { enabled: isActive });
+
+  useEffect(() => {
+    const el = videoRef.current;
+    if (!el || !isActive) return;
+    if (el.ended || el.currentTime > 0.25) {
+      el.currentTime = 0;
+    }
+  }, [isActive]);
+
+  const markReadyIfDecoded = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    if (el.videoWidth > 0) {
+      setHasFrame(true);
+      onReady();
+    }
+  };
+
+  const handleLoadedMetadata = () => {
+    const el = videoRef.current;
+    if (!el) return;
+    // Browsers that don't support VP9 in MP4 (e.g. Safari) report videoWidth === 0
+    if (el.videoWidth === 0) {
+      onError();
+    }
+  };
 
   return (
     <motion.div
-      {...slideTransition}
-      className="
-        absolute inset-0 w-full h-full
-        bg-[radial-gradient(circle_at_center,#181818_0%,#080808_75%)]
-      "
+      initial={false}
+      animate={{
+        opacity: isActive && hasFrame ? 1 : 0,
+        scale: isActive && hasFrame ? 1 : 1.02,
+      }}
+      transition={slideTransition}
+      style={{ zIndex: isActive && hasFrame ? 2 : 0 }}
+      className="absolute inset-0 w-full h-full"
     >
       <video
         ref={videoRef}
-        key={src}
         src={src}
-        autoPlay
+        autoPlay={isActive}
         muted
         playsInline
         preload="auto"
-        onEnded={onEnded}
-        onError={onEnded}
+        onLoadedMetadata={handleLoadedMetadata}
+        onLoadedData={markReadyIfDecoded}
+        onCanPlay={markReadyIfDecoded}
+        onPlaying={markReadyIfDecoded}
+        onEnded={() => {
+          if (isActive) onEnded();
+        }}
+        onError={onError}
         className="w-full h-full object-cover object-[center_22%]"
       />
     </motion.div>
@@ -208,21 +264,49 @@ const ProgressDots: React.FC<{
 
 const Hero: React.FC = () => {
   const [current, setCurrent] = useState(0);
+  const [readyVideos, setReadyVideos] = useState<Record<number, boolean>>({});
+  const [failedVideos, setFailedVideos] = useState<Record<number, boolean>>({});
   const currentDuration = SLIDES[current].duration;
 
   const advance = useCallback(() => {
-    setCurrent((prev) => (prev + 1) % SLIDES.length);
-  }, []);
+    setCurrent((prev) => {
+      for (let step = 1; step <= SLIDES.length; step++) {
+        const candidate = (prev + step) % SLIDES.length;
+        if (!failedVideos[candidate]) return candidate;
+      }
+      return 0;
+    });
+  }, [failedVideos]);
 
-  // Auto-advance after slide duration (videos with duration > 0 cap at that duration; 0 waits for onEnded)
+  const activeSlide = SLIDES[current];
+  const isWaitingForActiveVideo =
+    activeSlide.type === "video" && !readyVideos[current];
+
+  // Auto-advance after slide duration (wait until video has decoded a frame, with 3.5s stall fallback)
   useEffect(() => {
+    if (failedVideos[current]) {
+      advance();
+      return;
+    }
+
+    if (isWaitingForActiveVideo) {
+      const stallId = setTimeout(advance, 3500);
+      return () => clearTimeout(stallId);
+    }
+
     if (currentDuration <= 0) return;
 
     const id = setTimeout(advance, currentDuration);
     return () => clearTimeout(id);
-  }, [current, currentDuration, advance]);
+  }, [current, currentDuration, isWaitingForActiveVideo, failedVideos, advance]);
 
-  const activeSlide = SLIDES[current];
+  const markVideoReady = useCallback((idx: number) => {
+    setReadyVideos((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  }, []);
+
+  const markVideoFailed = useCallback((idx: number) => {
+    setFailedVideos((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  }, []);
 
   return (
     <section
@@ -234,30 +318,43 @@ const Hero: React.FC = () => {
         flex flex-col
       "
     >
-      {/* ── Background media slideshow ── */}
+      {/* ── Background media slideshow (all slides mounted so videos preload immediately) ── */}
       <div className="absolute inset-0 z-0" aria-hidden="true">
-        <AnimatePresence mode="sync">
-          {activeSlide.type === "video" ? (
-            <VideoSlide
-              key={`video-${current}`}
-              src={activeSlide.src}
-              onEnded={advance}
-            />
-          ) : activeSlide.type === "split" ? (
-            <SplitImageSlide
-              key={`split-${current}`}
-              left={activeSlide.left}
-              right={activeSlide.right}
-              objectPosition={activeSlide.objectPosition}
-            />
-          ) : (
+        {SLIDES.map((slide, idx) => {
+          const isActive = idx === current;
+          if (slide.type === "video") {
+            return (
+              <VideoSlide
+                key={`video-${idx}`}
+                src={slide.src}
+                isActive={isActive}
+                onReady={() => markVideoReady(idx)}
+                onError={() => markVideoFailed(idx)}
+                onEnded={advance}
+              />
+            );
+          }
+          if (slide.type === "split") {
+            return (
+              <SplitImageSlide
+                key={`split-${idx}`}
+                left={slide.left}
+                right={slide.right}
+                objectPosition={slide.objectPosition}
+                isActive={isActive}
+                isFallback={idx === 0 && isWaitingForActiveVideo}
+              />
+            );
+          }
+          return (
             <ImageSlide
-              key={`img-${current}`}
-              src={activeSlide.src}
-              objectPosition={activeSlide.objectPosition}
+              key={`img-${idx}`}
+              src={slide.src}
+              objectPosition={slide.objectPosition}
+              isActive={isActive}
             />
-          )}
-        </AnimatePresence>
+          );
+        })}
 
         {/* Gradient overlay — subtle edge scrim so media leads */}
         <div
