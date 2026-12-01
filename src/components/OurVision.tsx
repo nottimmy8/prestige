@@ -8,7 +8,7 @@ const OurVision: React.FC = () => (
         <img
           src={ceoImg}
           alt="CEO and Team"
-          className="w-full h-[600px] object-cover rounded-md shadow-xl"
+          className="w-full h-[400px] md:h-[600px] object-cover rounded-md shadow-xl"
         />
       </div>
       <div className="flex-1 text-left md:text-right">

@@ -25,12 +25,14 @@ type MediaSlide =
       src: string;
       /** Duration in ms this slide stays visible (0 = wait for video onEnded) */
       duration: number;
+      objectPosition?: string;
     }
   | {
       type: "split";
       left: string;
       right: string;
       duration: number;
+      objectPosition?: string;
     };
 
 // ─── Slide data ──────────────────────────────────────────────────────────────
@@ -38,13 +40,28 @@ type MediaSlide =
 const GIF_DURATION_MS = 6000;
 
 const SLIDES: MediaSlide[] = [
-  // { type: "image", src: heroBanner, duration: GIF_DURATION_MS },
-  { type: "video", src: hero1, duration: GIF_DURATION_MS },
+  {
+    type: "split",
+    left: cut1,
+    right: cut2,
+    duration: GIF_DURATION_MS,
+    objectPosition: "object-[center_20%]",
+  },
   { type: "video", src: heroVideo, duration: 9000 },
-  { type: "split", left: cut1, right: cut2, duration: GIF_DURATION_MS },
-  { type: "split", left: cut3, right: cut4, duration: GIF_DURATION_MS },
-  { type: "image", src: videography, duration: 4000 },
-  // { type: "image", src: slide3, duration: 4000 },
+  {
+    type: "split",
+    left: cut3,
+    right: cut4,
+    duration: GIF_DURATION_MS,
+    objectPosition: "object-[center_18%]",
+  },
+  {
+    type: "image",
+    src: videography,
+    duration: 4500,
+    objectPosition: "object-center",
+  },
+  { type: "video", src: hero1, duration: GIF_DURATION_MS },
 ];
 
 // ─── Corner Bracket ──────────────────────────────────────────────────────────
@@ -86,32 +103,44 @@ const CornerBracket: React.FC<{ position: CornerPosition }> = ({
 // ─── Slide renderers ─────────────────────────────────────────────────────────
 
 const slideTransition = {
-  initial: { opacity: 0, scale: 1.08 },
+  initial: { opacity: 0, scale: 1.03 },
   animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 1.03 },
-  transition: { duration: 1.2, ease: [0.22, 1, 0.36, 1] as const },
+  exit: { opacity: 0, scale: 1.01 },
+  transition: { duration: 1.0, ease: [0.22, 1, 0.36, 1] as const },
 };
 
-const ImageSlide: React.FC<{ src: string }> = ({ src }) => (
+const ImageSlide: React.FC<{ src: string; objectPosition?: string }> = ({
+  src,
+  objectPosition = "object-center",
+}) => (
   <motion.img
     key={src}
     src={src}
     alt=""
     {...slideTransition}
-    className="absolute inset-0 w-full h-full object-cover object-[42%_top] sm:object-top"
+    className={`absolute inset-0 w-full h-full object-cover ${objectPosition}`}
   />
 );
 
-const SplitImageSlide: React.FC<{ left: string; right: string }> = ({
-  left,
-  right,
-}) => (
+const SplitImageSlide: React.FC<{
+  left: string;
+  right: string;
+  objectPosition?: string;
+}> = ({ left, right, objectPosition = "object-[center_20%]" }) => (
   <motion.div
     {...slideTransition}
-    className="absolute inset-0 grid grid-cols-2 w-full h-full"
+    className="absolute inset-0 grid grid-cols-2 w-full h-full bg-[#090909]"
   >
-    <img src={left} alt="" className="w-full h-full object-cover object-top" />
-    <img src={right} alt="" className="w-full h-full object-cover object-top" />
+    <img
+      src={left}
+      alt=""
+      className={`w-full h-full object-cover ${objectPosition}`}
+    />
+    <img
+      src={right}
+      alt=""
+      className={`w-full h-full object-cover ${objectPosition}`}
+    />
   </motion.div>
 );
 
@@ -129,18 +158,26 @@ const VideoSlide: React.FC<{
   }, [src]);
 
   return (
-    <motion.video
-      ref={videoRef}
-      key={src}
-      src={src}
-      autoPlay
-      muted
-      playsInline
-      preload="auto"
-      onEnded={onEnded}
+    <motion.div
       {...slideTransition}
-      className="absolute inset-0 w-full h-full object-cover"
-    />
+      className="
+        absolute inset-0 w-full h-full
+        bg-[radial-gradient(circle_at_center,#181818_0%,#080808_75%)]
+      "
+    >
+      <video
+        ref={videoRef}
+        key={src}
+        src={src}
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        onEnded={onEnded}
+        onError={onEnded}
+        className="w-full h-full object-cover object-[center_20%] sm:object-contain"
+      />
+    </motion.div>
   );
 };
 
@@ -189,43 +226,50 @@ const Hero: React.FC = () => {
     return () => clearTimeout(id);
   }, [current, currentDuration, advance]);
 
+  const activeSlide = SLIDES[current];
+
   return (
     <section
       id="home"
       aria-label="Hero"
       className="
-        relative w-full overflow-hidden
+        relative w-full overflow-hidden bg-[#090909]
         min-h-[500px]
-        h-[78svh] sm:h-[clamp(520px,57vw,860px)]
+        h-[72svh] sm:h-[clamp(560px,62vw,900px)]
         flex flex-col
       "
     >
       {/* ── Background media slideshow ── */}
       <div className="absolute inset-0 z-0" aria-hidden="true">
         <AnimatePresence mode="sync">
-          {SLIDES[current].type === "video" ? (
+          {activeSlide.type === "video" ? (
             <VideoSlide
               key={`video-${current}`}
-              src={SLIDES[current].src}
+              src={activeSlide.src}
               onEnded={advance}
             />
-          ) : SLIDES[current].type === "split" ? (
+          ) : activeSlide.type === "split" ? (
             <SplitImageSlide
               key={`split-${current}`}
-              left={SLIDES[current].left}
-              right={SLIDES[current].right}
+              left={activeSlide.left}
+              right={activeSlide.right}
+              objectPosition={activeSlide.objectPosition}
             />
           ) : (
-            <ImageSlide key={`img-${current}`} src={SLIDES[current].src} />
+            <ImageSlide
+              key={`img-${current}`}
+              src={activeSlide.src}
+              objectPosition={activeSlide.objectPosition}
+            />
           )}
         </AnimatePresence>
 
-        {/* Gradient overlay — always on top of media */}
+        {/* Gradient overlay — subtle edge scrim so media leads */}
         <div
-          className="absolute inset-0 z-10"
+          className="absolute inset-0 z-10 pointer-events-none"
           style={{
             background:
-              "linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, transparent 25%, transparent 45%, rgba(0,0,0,0.72) 100%)",
+              "linear-gradient(to bottom, rgba(0,0,0,0.28) 0%, transparent 22%, transparent 62%, rgba(0,0,0,0.55) 100%)",
           }}
         />
       </div>
@@ -245,17 +289,16 @@ const Hero: React.FC = () => {
         <div className="flex-1" />
 
         {/* ── Headline ── */}
-        <div className="text-center px-5 pb-10 sm:px-8 sm:pb-14 lg:pb-20">
+        <div className="text-center px-5 pb-12 sm:px-8 sm:pb-14 lg:pb-16 pointer-events-none">
           <motion.h1
-            key={current}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className="
               font-neue font-medium uppercase leading-none tracking-[-0.03em]
               text-white
-              text-[clamp(26px,8.5vw,138px)]
-              [text-shadow:0_2px_40px_rgba(0,0,0,0.5)]
+              text-[clamp(24px,6.5vw,104px)]
+              [text-shadow:0_2px_32px_rgba(0,0,0,0.55)]
               whitespace-nowrap
             "
           >
