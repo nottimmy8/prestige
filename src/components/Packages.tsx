@@ -8,6 +8,8 @@ type PackageCategory = "photography" | "cinematography";
 interface PackageTier {
   id: string;
   name: string;
+  scope?: string;
+  price: string;
   features: string[];
 }
 
@@ -29,6 +31,7 @@ const PACKAGES_BY_CATEGORY: Record<PackageCategory, PackageTier[]> = {
     {
       id: "basic",
       name: "BASIC",
+      price: "₦200k",
       features: [
         "Ideal for quick portraits or small sessions.",
         "Curated selection of edited photos.",
@@ -41,18 +44,21 @@ const PACKAGES_BY_CATEGORY: Record<PackageCategory, PackageTier[]> = {
     {
       id: "standard",
       name: "STANDARD",
+      scope: "Event Only",
+      price: "₦500k",
       features: [
-        "Great for personal brands, shoots, or events.",
+        "Dedicated coverage for events & milestones.",
         "Expanded set of professionally retouched photos.",
         "Online gallery & high-resolution downloads.",
-        "Multiple looks or location options.",
+        "Multiple moments & candid highlights covered.",
         "Priority turnaround available.",
-        "Contact us for custom shoot details.",
+        "Contact us for custom event details.",
       ],
     },
     {
       id: "premium",
       name: "PREMIUM",
+      price: "₦1.5M",
       features: [
         "Full-scale coverage for campaigns & milestones.",
         "Comprehensive edited photo collection.",
@@ -67,6 +73,7 @@ const PACKAGES_BY_CATEGORY: Record<PackageCategory, PackageTier[]> = {
     {
       id: "basic",
       name: "BASIC",
+      price: "₦300k",
       features: [
         "Ideal for short reels, promos, or highlights.",
         "Professionally edited short-form video.",
@@ -79,18 +86,21 @@ const PACKAGES_BY_CATEGORY: Record<PackageCategory, PackageTier[]> = {
     {
       id: "standard",
       name: "STANDARD",
+      scope: "Event",
+      price: "₦800k",
       features: [
-        "Built for brand stories, events, and features.",
+        "Built for event coverage & highlight films.",
         "Full highlight film plus social cutdowns.",
         "Multi-angle filming & pro sound capture.",
         "Color grading & custom title graphics.",
-        "Multiple scenes or location setups.",
+        "Comprehensive event & moment coverage.",
         "Contact us for tailored filming options.",
       ],
     },
     {
       id: "premium",
       name: "PREMIUM",
+      price: "₦2M",
       features: [
         "Complete production for commercials & films.",
         "Full-length feature & promotional edits.",
@@ -196,11 +206,26 @@ const PackageCard: React.FC<PackageCardProps> = ({
       `}
     >
       <div>
-        {/* ── Tier Header (no price tag) ── */}
-        <div className="mb-7">
-          <h3 className="font-neue font-medium uppercase text-[24px] sm:text-[26px] leading-none tracking-[-0.01em] text-[#0A0A0A]">
-            {pkg.name}
-          </h3>
+        {/* ── Tier Header & Rate ── */}
+        <div className="mb-7 pb-5 border-b border-[#0A0A0A]/12 flex items-baseline justify-between gap-3">
+          <div>
+            <h3 className="font-neue font-medium uppercase text-[24px] sm:text-[26px] leading-none tracking-[-0.01em] text-[#0A0A0A]">
+              {pkg.name}
+            </h3>
+            {pkg.scope && (
+              <span className="inline-block mt-1.5 font-inter text-[11px] font-medium uppercase tracking-[0.14em] text-[#6E6A64]">
+                {pkg.scope}
+              </span>
+            )}
+          </div>
+          <div className="text-right flex-shrink-0">
+            <span className="block font-inter text-[10px] font-medium uppercase tracking-[0.14em] text-[#6E6A64] mb-0.5">
+              From
+            </span>
+            <span className="font-neue font-bold text-[26px] sm:text-[30px] leading-none tracking-[-0.02em] text-[#0A0A0A]">
+              {pkg.price}
+            </span>
+          </div>
         </div>
 
         {/* ── Feature List ── */}
@@ -278,7 +303,7 @@ const Packages: React.FC = () => {
     e.preventDefault();
     if (!bookingPkg) return;
     const text = encodeURIComponent(
-      `Hello Prestige Imagery! I'm interested in the ${activeTab.label} - ${bookingPkg.name} package.\n\nName: ${name}\nEmail: ${email}\nDetails: ${details}`
+      `Hello Prestige Imagery! I'm interested in the ${activeTab.label} - ${bookingPkg.name}${bookingPkg.scope ? ` (${bookingPkg.scope})` : ""} package (${bookingPkg.price}).\n\nName: ${name}\nEmail: ${email}\nDetails: ${details}`
     );
     window.open(`https://wa.me/2347055412975?text=${text}`, "_blank", "noopener,noreferrer");
     setSubmitted(true);
@@ -371,6 +396,11 @@ const Packages: React.FC = () => {
             ))}
           </motion.div>
         </AnimatePresence>
+
+        {/* ── Tailored Pricing Note ── */}
+        <p className="mt-10 md:mt-12 text-center font-inter text-[12px] sm:text-[13px] tracking-[0.02em] text-[#5C5852]">
+          * All rates would be tailored to project specifications.
+        </p>
       </div>
 
       {/* ── Interactive Inquiry Modal ── */}
@@ -401,8 +431,12 @@ const Packages: React.FC = () => {
                     {activeTab.label} Inquiry
                   </span>
                   <h3 className="font-neue font-bold uppercase text-[26px] leading-tight mt-1">
-                    {bookingPkg.name} Package
+                    {bookingPkg.name} Package &mdash; {bookingPkg.price}
                   </h3>
+                  <span className="inline-block mt-1 font-inter text-[11px] font-medium uppercase tracking-[0.12em] text-neutral-500">
+                    {bookingPkg.scope ? `${bookingPkg.scope} · ` : ""}
+                    Tailored to project specifications
+                  </span>
                 </div>
                 <button
                   type="button"
