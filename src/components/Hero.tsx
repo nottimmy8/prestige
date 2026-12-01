@@ -38,7 +38,7 @@ type MediaSlide =
 
 // ─── Slide data ──────────────────────────────────────────────────────────────
 
-const GIF_DURATION_MS = 6000;
+const GIF_DURATION_MS = 7000;
 
 const SLIDES: MediaSlide[] = [
   {
