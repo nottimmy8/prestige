@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Oversized unreferenced media (exceeds GitHub 100 MB limit)
+src/assets/ceovideo.MOV

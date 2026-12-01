@@ -7,8 +7,8 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import featured2 from "../assets/featured2.mp4";
-import featured3 from "../assets/featured3.mp4";
+import featured2 from "../assets/featured2.MP4";
+import featured3 from "../assets/featured3.MP4";
 import video01 from "../assets/prestigeimagery___2026-06-24_10-57-15_3926737416684169995_14515437064.mp4";
 import video02 from "../assets/kadi.clo_2026-11-05_03-52-19_4023672246616983791_4164812381.mp4";
 import video03 from "../assets/prestigeimagery___2026-09-23_11-50-28_3992719197899680197_14515437064.mp4";
