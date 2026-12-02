@@ -12,7 +12,7 @@ import corperate02 from "../assets/corperate02.jpg";
 import corperate03 from "../assets/corperate03.jpg";
 import corperate04 from "../assets/corperate04.jpg";
 
-// ─── Types & Data ─────────────────────────────────────────────────────────────
+// Types & Data
 
 type ServiceCategory = "fashion" | "corporate";
 
