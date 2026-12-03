@@ -5,6 +5,7 @@ import About from "./components/About";
 import Services from "./components/Services";
 import FeaturedWorks from "./components/FeaturedWorks";
 import Packages from "./components/Packages";
+import MeetTheTeam from "./components/MeetTheTeam";
 import Reviews from "./components/Reviews";
 import CaptureVision from "./components/CaptureVision";
 import FilmStrip from "./components/FilmStrip";
@@ -18,6 +19,7 @@ const App: React.FC = () => (
     <Services />
     <FeaturedWorks />
     <Packages />
+    <MeetTheTeam />
     <Reviews />
     <CaptureVision />
     <FilmStrip />
