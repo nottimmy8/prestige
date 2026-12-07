@@ -1,5 +1,6 @@
 import React from "react";
 import ceoImg from "../assets/ceo.JPEG";
+// import StatsGrid from "./StatsGrid"; // re-enable together with <StatsGrid /> below
 
 const OurVision: React.FC = () => (
   <section id="our-vision" className="py-20 bg-[#F4EDE5] text-center">
@@ -24,6 +25,8 @@ const OurVision: React.FC = () => (
           David Osundeyi
         </p>
         <p className="text-sm text-gray-700">CEO and Creative Director</p>
+
+        {/* <StatsGrid align="right" className="mt-10 md:mt-12" /> */}
         {/* <p>
           We are Driven by creativity, quality, and storytelling that moves
           people and builds brands.
