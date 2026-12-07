@@ -7,14 +7,21 @@ import { useAutoPlayVideo } from "../hooks/useAutoPlayVideo";
 // ─── Media assets ────────────────────────────────────────────────────────────
 
 // import heroBanner from "../assets/heroBanner.gif";
-import hero1 from "../assets/hero1.mp4"; // NOTE: original VP9 encoded; re‑encode to H.264 offline for full compatibility
-import cut1 from "../assets/cut1.jpg";
-import cut2 from "../assets/cut2.jpg";
+// First 20 s of each clip as web-optimised H.264 (~1.5–1.9 MB each).
+// Two crops per clip: desktop (5:3) and phone (3:4); only one is downloaded.
+import editorialDesktop from "../assets/hero-media/hero-editorial-desktop.mp4";
+import editorialMobile from "../assets/hero-media/hero-editorial-mobile.mp4";
+import editorialPoster from "../assets/hero-media/hero-editorial-poster.jpg";
+import networkDesktop from "../assets/hero-media/hero-network-desktop.mp4";
+import networkMobile from "../assets/hero-media/hero-network-mobile.mp4";
+import networkPoster from "../assets/hero-media/hero-network-poster.jpg";
+// Web-sized copies (≈0.15–0.35 MB) of cut1, cut2 and videography; the originals are 2–2.8 MB each.
+import cut1 from "../assets/hero-media/cut1-web.jpg";
+import cut2 from "../assets/hero-media/cut2-web.jpg";
 import cut3 from "../assets/cut3.jpg";
 import cut4 from "../assets/cut4.jpg";
 // import slide3 from "../assets/slide3.png";
-import videography from "../assets/videography.png";
-import heroVideo from "../assets/theluxurynetworkng_2026-05-29_01-07-56_3907597995238425258_5567737914.mp4";
+import videography from "../assets/hero-media/videography-web.jpg";
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -22,11 +29,20 @@ type CornerPosition = "top-left" | "top-right" | "bottom-left" | "bottom-right";
 
 type MediaSlide =
   | {
-      type: "image" | "video";
+      type: "image";
       src: string;
-      /** Duration in ms this slide stays visible (0 = wait for video onEnded) */
+      /** Duration in ms this slide stays visible */
       duration: number;
       objectPosition?: string;
+    }
+  | {
+      type: "video";
+      desktop: string;
+      mobile: string;
+      /** Tiny blurred first frame (<1 KB, inlined), shown under the video so nothing flashes black */
+      poster: string;
+      /** Duration in ms the slide stays visible (clock starts once playback begins) */
+      duration: number;
     }
   | {
       type: "split";
@@ -38,7 +54,12 @@ type MediaSlide =
 
 // ─── Slide data ──────────────────────────────────────────────────────────────
 
-const GIF_DURATION_MS = 7000;
+const GIF_DURATION_MS = 7000; // split-image slides
+const VIDEO_DISPLAY_MS = 20000; // each video slide plays for its full 20 seconds
+/** If a video still hasn't started when its turn comes, wait this long, then move on (it keeps loading for the next rotation). */
+const MEDIA_STALL_MS = 5000;
+/** Viewport width below which the phone crop is used (must match <source media>). */
+const MOBILE_QUERY = "(max-width: 639px)";
 
 const SLIDES: MediaSlide[] = [
   {
@@ -48,7 +69,13 @@ const SLIDES: MediaSlide[] = [
     duration: GIF_DURATION_MS,
     objectPosition: "object-[center_20%]",
   },
-  { type: "video", src: heroVideo, duration: 9000 },
+  {
+    type: "video",
+    desktop: networkDesktop,
+    mobile: networkMobile,
+    poster: networkPoster,
+    duration: VIDEO_DISPLAY_MS,
+  },
   {
     type: "split",
     left: cut3,
@@ -62,8 +89,32 @@ const SLIDES: MediaSlide[] = [
     duration: 4500,
     objectPosition: "object-center",
   },
-  { type: "video", src: hero1, duration: GIF_DURATION_MS },
+  {
+    type: "video",
+    desktop: editorialDesktop,
+    mobile: editorialMobile,
+    poster: editorialPoster,
+    duration: VIDEO_DISPLAY_MS,
+  },
 ];
+
+/** Phone crop on small screens, wide crop otherwise (chosen once, on mount). */
+const pickVideoSrc = (slide: Extract<MediaSlide, { type: "video" }>) =>
+  window.matchMedia(MOBILE_QUERY).matches ? slide.mobile : slide.desktop;
+
+/** Visitors on Data Saver or a 2G connection skip the video slides entirely. */
+const shouldSkipHeavyMedia = () => {
+  const connection = (
+    navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string };
+    }
+  ).connection;
+  return (
+    !!connection?.saveData ||
+    connection?.effectiveType === "slow-2g" ||
+    connection?.effectiveType === "2g"
+  );
+};
 
 // ─── Corner Bracket ──────────────────────────────────────────────────────────
 
@@ -164,70 +215,65 @@ const SplitImageSlide: React.FC<{
 );
 
 const VideoSlide: React.FC<{
-  src: string;
+  slide: Extract<MediaSlide, { type: "video" }>;
   isActive: boolean;
+  /** Allowed to start downloading (current, next, or queued behind earlier videos) */
+  mayLoad: boolean;
+  isReady: boolean;
   onReady: () => void;
   onError: () => void;
-  onEnded: () => void;
-}> = ({ src, isActive, onReady, onError, onEnded }) => {
+}> = ({ slide, isActive, mayLoad, isReady, onReady, onError }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [hasFrame, setHasFrame] = useState(false);
+  const [src] = useState(() => pickVideoSrc(slide));
+
+  // No request is made until the slide is allowed to load; once it has been
+  // armed it stays armed so the file is never dropped from the cache.
+  const [armed, setArmed] = useState(false);
+  if (mayLoad && !armed) setArmed(true);
 
   useAutoPlayVideo(videoRef, { enabled: isActive });
 
+  // Every time the slide comes round, play from the first frame.
   useEffect(() => {
     const el = videoRef.current;
     if (!el || !isActive) return;
-    if (el.ended || el.currentTime > 0.25) {
-      el.currentTime = 0;
-    }
+    if (el.currentTime > 0.25) el.currentTime = 0;
   }, [isActive]);
 
   const markReadyIfDecoded = () => {
     const el = videoRef.current;
-    if (!el) return;
-    if (el.videoWidth > 0) {
-      setHasFrame(true);
-      onReady();
-    }
+    if (el && el.videoWidth > 0) onReady();
   };
 
-  const handleLoadedMetadata = () => {
-    const el = videoRef.current;
-    if (!el) return;
-    // Browsers that don't support VP9 in MP4 (e.g. Safari) report videoWidth === 0
-    if (el.videoWidth === 0) {
-      onError();
-    }
-  };
+  const visible = isActive && isReady;
 
   return (
     <motion.div
       initial={false}
-      animate={{
-        opacity: isActive && hasFrame ? 1 : 0,
-        scale: isActive && hasFrame ? 1 : 1.02,
-      }}
+      animate={{ opacity: visible ? 1 : 0, scale: visible ? 1 : 1.02 }}
       transition={slideTransition}
-      style={{ zIndex: isActive && hasFrame ? 2 : 0 }}
-      className="absolute inset-0 w-full h-full"
+      style={{ zIndex: visible ? 2 : 0 }}
+      className="absolute inset-0 w-full h-full bg-[#090909]"
     >
+      {/* Blurred first frame: instant, <1 KB, and means no black flash */}
+      <div
+        aria-hidden="true"
+        style={{ backgroundImage: `url(${slide.poster})` }}
+        className="absolute inset-0 scale-110 bg-cover bg-center blur-2xl"
+      />
       <video
         ref={videoRef}
-        src={src}
+        src={armed ? src : undefined}
         autoPlay={isActive}
+        loop
         muted
         playsInline
         preload="auto"
-        onLoadedMetadata={handleLoadedMetadata}
         onLoadedData={markReadyIfDecoded}
         onCanPlay={markReadyIfDecoded}
         onPlaying={markReadyIfDecoded}
-        onEnded={() => {
-          if (isActive) onEnded();
-        }}
         onError={onError}
-        className="w-full h-full object-cover object-[center_22%]"
+        className="absolute inset-0 h-full w-full object-cover object-center"
       />
     </motion.div>
   );
@@ -264,33 +310,42 @@ const ProgressDots: React.FC<{
 
 const Hero: React.FC = () => {
   const [current, setCurrent] = useState(0);
-  const [readyVideos, setReadyVideos] = useState<Record<number, boolean>>({});
-  const [failedVideos, setFailedVideos] = useState<Record<number, boolean>>({});
+  const [readyMedia, setReadyMedia] = useState<Record<number, boolean>>({});
+  const [failedMedia, setFailedMedia] = useState<Record<number, boolean>>(() => {
+    if (!shouldSkipHeavyMedia()) return {};
+    const skipped: Record<number, boolean> = {};
+    SLIDES.forEach((slide, idx) => {
+      if (slide.type === "video") skipped[idx] = true;
+    });
+    return skipped;
+  });
   const currentDuration = SLIDES[current].duration;
 
   const advance = useCallback(() => {
     setCurrent((prev) => {
       for (let step = 1; step <= SLIDES.length; step++) {
         const candidate = (prev + step) % SLIDES.length;
-        if (!failedVideos[candidate]) return candidate;
+        if (!failedMedia[candidate]) return candidate;
       }
       return 0;
     });
-  }, [failedVideos]);
+  }, [failedMedia]);
 
   const activeSlide = SLIDES[current];
-  const isWaitingForActiveVideo =
-    activeSlide.type === "video" && !readyVideos[current];
+  const isWaitingForActiveMedia =
+    activeSlide.type === "video" && !readyMedia[current];
 
-  // Auto-advance after slide duration (wait until video has decoded a frame, with 3.5s stall fallback)
+  // Auto-advance after the slide's duration. A video slide only starts its clock
+  // once playback can begin (so slow connections still get the full 20 s), with
+  // a stall fallback so one slow download can't freeze the hero.
   useEffect(() => {
-    if (failedVideos[current]) {
+    if (failedMedia[current]) {
       advance();
       return;
     }
 
-    if (isWaitingForActiveVideo) {
-      const stallId = setTimeout(advance, 3500);
+    if (isWaitingForActiveMedia) {
+      const stallId = setTimeout(advance, MEDIA_STALL_MS);
       return () => clearTimeout(stallId);
     }
 
@@ -298,15 +353,25 @@ const Hero: React.FC = () => {
 
     const id = setTimeout(advance, currentDuration);
     return () => clearTimeout(id);
-  }, [current, currentDuration, isWaitingForActiveVideo, failedVideos, advance]);
+  }, [current, currentDuration, isWaitingForActiveMedia, failedMedia, advance]);
 
-  const markVideoReady = useCallback((idx: number) => {
-    setReadyVideos((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  const markMediaReady = useCallback((idx: number) => {
+    setReadyMedia((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
   }, []);
 
-  const markVideoFailed = useCallback((idx: number) => {
-    setFailedVideos((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
+  const markMediaFailed = useCallback((idx: number) => {
+    setFailedMedia((prev) => (prev[idx] ? prev : { ...prev, [idx]: true }));
   }, []);
+
+  // Video slides download one at a time, in order, and only once everything
+  // before them is ready (or the slide is current / next up). That keeps the
+  // hero's first images unthrottled and avoids two videos fighting for bandwidth.
+  const mayLoadSlide = (idx: number) => {
+    if (idx === current || idx === (current + 1) % SLIDES.length) return true;
+    return SLIDES.slice(0, idx).every(
+      (slide, i) => slide.type !== "video" || readyMedia[i] || failedMedia[i],
+    );
+  };
 
   return (
     <section
@@ -318,7 +383,7 @@ const Hero: React.FC = () => {
         flex flex-col
       "
     >
-      {/* ── Background media slideshow (all slides mounted so videos preload immediately) ── */}
+      {/* ── Background media slideshow (all slides mounted; videos are fetched lazily, see mayLoadSlide) ── */}
       <div className="absolute inset-0 z-0" aria-hidden="true">
         {SLIDES.map((slide, idx) => {
           const isActive = idx === current;
@@ -326,11 +391,12 @@ const Hero: React.FC = () => {
             return (
               <VideoSlide
                 key={`video-${idx}`}
-                src={slide.src}
+                slide={slide}
                 isActive={isActive}
-                onReady={() => markVideoReady(idx)}
-                onError={() => markVideoFailed(idx)}
-                onEnded={advance}
+                mayLoad={mayLoadSlide(idx)}
+                isReady={!!readyMedia[idx]}
+                onReady={() => markMediaReady(idx)}
+                onError={() => markMediaFailed(idx)}
               />
             );
           }
@@ -342,7 +408,7 @@ const Hero: React.FC = () => {
                 right={slide.right}
                 objectPosition={slide.objectPosition}
                 isActive={isActive}
-                isFallback={idx === 0 && isWaitingForActiveVideo}
+                isFallback={idx === 0 && isWaitingForActiveMedia}
               />
             );
           }
